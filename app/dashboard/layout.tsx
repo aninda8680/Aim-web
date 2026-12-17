@@ -1,24 +1,16 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { LogOut, ShieldAlert } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { usePreferences } from "@/context/PreferencesContext";
+import { portalCopy } from "@/lib/i18n";
 import Sidebar from "@/components/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
-import { ShieldAlert, LogOut } from "lucide-react";
+import { PageTransition } from "@/components/motion/MotionPrimitives";
 import { Button } from "@/components/ui/Primitives";
 import { Skeleton } from "@/components/ui/Skeleton";
-
-function subscribeTheme(cb: () => void) {
-  window.addEventListener("storage", cb);
-  return () => window.removeEventListener("storage", cb);
-}
-
-function getThemeSnapshot(): "light" | "dark" {
-  const saved = localStorage.getItem("theme");
-  if (saved === "dark" || saved === "light") return saved;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
 
 export default function DashboardLayout({
   children,
@@ -27,13 +19,9 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
   const { user, customer, displayName, loading, logout } = useAuth();
-  const storedTheme = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    () => "light" as const
-  );
-  const [themeOverride, setThemeOverride] = useState<"light" | "dark" | null>(null);
-  const theme = themeOverride ?? storedTheme;
+  const { locale } = usePreferences();
+  const t = portalCopy[locale].shell;
+
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
@@ -41,17 +29,6 @@ export default function DashboardLayout({
       router.replace("/login");
     }
   }, [loading, user, router]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
-    setThemeOverride(next);
-    localStorage.setItem("theme", next);
-    document.documentElement.setAttribute("data-theme", next);
-  };
 
   const handleLogout = async () => {
     try {
@@ -64,27 +41,38 @@ export default function DashboardLayout({
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-[var(--bg-canvas)] p-4"><div className="mx-auto max-w-6xl space-y-6"><Skeleton className="h-14 w-full" /><Skeleton className="h-8 w-48" /><div className="grid grid-cols-2 gap-2 md:grid-cols-4"><Skeleton className="h-24"/><Skeleton className="h-24"/><Skeleton className="h-24"/><Skeleton className="h-24"/></div><Skeleton className="h-64 w-full"/></div></div>
+      <div className="min-h-screen bg-[var(--bg-canvas)] p-6">
+        <div className="mx-auto max-w-6xl space-y-6">
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-8 w-48" />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
+          </div>
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </div>
     );
   }
 
   if (customer?.status && customer.status.toLowerCase() === "inactive") {
     return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-[var(--bg-canvas)] p-6">
-        <div className="panel max-w-md w-full p-6 space-y-4">
+      <div className="flex min-h-screen w-full items-center justify-center bg-[var(--bg-canvas)] p-6">
+        <div className="panel w-full max-w-md space-y-4 p-6">
           <div className="text-[var(--offline-text)]">
             <ShieldAlert size={24} />
           </div>
-          <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            Account Inactive
+          <h1 className="text-xl font-bold text-[var(--text-primary)]">
+            {t.inactiveTitle}
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Your customer account ({user.email}) is currently marked as inactive. Please
-            contact Harit Vikas support to restore access.
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            {t.inactiveBody(user.email || "")}
           </p>
           <Button onClick={handleLogout}>
             <LogOut size={15} />
-            Sign Out
+            {t.signOut}
           </Button>
         </div>
       </div>
@@ -92,7 +80,7 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen flex w-full bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="flex min-h-screen w-full bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Sidebar
         onLogout={handleLogout}
         userEmail={user.email}
@@ -101,16 +89,16 @@ export default function DashboardLayout({
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col">
         <TopNavbar
-          theme={theme}
-          onToggleTheme={toggleTheme}
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
           userEmail={user.email}
           displayName={displayName}
         />
 
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <main className="flex-1 overflow-y-auto">
+          <PageTransition>{children}</PageTransition>
+        </main>
       </div>
     </div>
   );

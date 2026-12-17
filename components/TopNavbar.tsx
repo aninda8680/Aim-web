@@ -2,55 +2,66 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sun, Moon, ChevronRight, Menu } from "lucide-react";
+import { ChevronRight, Menu } from "lucide-react";
+import { portalCopy } from "@/lib/i18n";
+import { usePreferences } from "@/context/PreferencesContext";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 interface TopNavbarProps {
-  theme: "light" | "dark";
-  onToggleTheme: () => void;
   onOpenMobileSidebar: () => void;
   userEmail?: string | null;
   displayName?: string;
 }
 
 export default function TopNavbar({
-  theme,
-  onToggleTheme,
   onOpenMobileSidebar,
   userEmail,
   displayName,
 }: TopNavbarProps) {
   const pathname = usePathname();
+  const { locale } = usePreferences();
+  const copy = portalCopy[locale];
+  const t = copy.shell;
+
   const segments = pathname.split("/").filter(Boolean);
 
   const getLabel = (seg: string, idx: number) => {
-    if (seg === "dashboard" && idx === 0) return "Overview";
-    if (seg === "devices") return "My Devices";
-    if (seg === "account") return "Account";
-    return seg;
+    if (seg === "dashboard" && idx === 0) return t.overview;
+    if (seg === "devices") return t.devices;
+    if (seg === "account") return t.account;
+    return decodeURIComponent(seg);
   };
 
   const initial = (displayName || userEmail || "U").charAt(0).toUpperCase();
 
   return (
-    <header className="h-16 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] sticky top-0 z-30 flex items-center justify-between px-4 sm:px-8">
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-4 backdrop-blur-sm sm:px-8">
+      <div className="flex min-w-0 items-center gap-2.5">
         <button
+          type="button"
           onClick={onOpenMobileSidebar}
-          className="md:hidden flex h-11 w-11 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-          aria-label="Open menu"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] md:hidden"
+          aria-label={t.openMenu}
         >
           <Menu size={18} />
         </button>
 
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm font-medium">
+        <nav
+          aria-label={t.breadcrumbLabel}
+          className="flex min-w-0 items-center gap-1.5 text-sm font-medium"
+        >
           <Link
             href="/dashboard"
-            className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            className="shrink-0 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
           >
-            AIM
+            SAAYA
           </Link>
           {segments.length > 0 && (
-            <ChevronRight size={14} className="text-zinc-300 dark:text-zinc-600" />
+            <ChevronRight
+              size={14}
+              className="shrink-0 text-[var(--border-strong)]"
+              aria-hidden="true"
+            />
           )}
 
           {segments.map((seg, idx) => {
@@ -59,20 +70,24 @@ export default function TopNavbar({
             const label = getLabel(seg, idx);
 
             return (
-              <div key={pathUrl} className="flex items-center gap-2">
+              <div key={pathUrl} className="flex min-w-0 items-center gap-1.5">
                 {isLast ? (
-                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                  <span className="truncate font-semibold text-[var(--text-primary)]">
                     {label}
                   </span>
                 ) : (
                   <>
                     <Link
                       href={pathUrl}
-                      className="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                      className="truncate text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                     >
                       {label}
                     </Link>
-                    <ChevronRight size={14} className="text-zinc-300 dark:text-zinc-600" />
+                    <ChevronRight
+                      size={14}
+                      className="shrink-0 text-[var(--border-strong)]"
+                      aria-hidden="true"
+                    />
                   </>
                 )}
               </div>
@@ -81,20 +96,13 @@ export default function TopNavbar({
         </nav>
       </div>
 
-      <div className="flex items-center gap-2.5">
-        <button
-          onClick={onToggleTheme}
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-          title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-          aria-label="Toggle theme"
-        >
-          {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-        </button>
-
+      <div className="flex shrink-0 items-center gap-2">
+        <LanguageSwitcher label={copy.common.language} compact />
         <Link
           href="/dashboard/account"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-bold"
-          title={userEmail || "Account"}
+          aria-label={`${t.accountMenuLabel}${userEmail ? ` (${userEmail})` : ""}`}
+          title={userEmail || t.account}
+          className="flex h-10 w-10 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] transition-colors"
         >
           {initial}
         </Link>

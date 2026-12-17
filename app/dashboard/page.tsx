@@ -1,39 +1,348 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BatteryLow, CircleCheck, CloudSun, RadioTower, RefreshCw, Thermometer, Droplets } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BatteryLow,
+  CheckCircle2,
+  CircleCheck,
+  CloudOff,
+  Droplets,
+  RadioTower,
+  RefreshCw,
+  Thermometer,
+} from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { usePreferences } from "@/context/PreferencesContext";
+import { portalCopy } from "@/lib/i18n";
 import { BatteryBar, Button, EmptyState, StatusDot } from "@/components/ui/Primitives";
 import { DeviceCardSkeleton, MetricSkeleton } from "@/components/ui/Skeleton";
 import { freshness, reading } from "@/lib/presentation";
 
 export default function DashboardOverviewPage() {
   const { customer, devices, devicesLoading, devicesError, refreshDevices } = useAuth();
+  const { locale } = usePreferences();
+  const copy = portalCopy[locale];
+  const t = copy.overview;
+
   const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
-  const online = devices.filter(d => d.status === "online").length;
-  const offline = devices.filter(d => d.status === "offline").length;
-  const lowBattery = devices.filter(d => d.battery !== undefined && d.battery < 20).length;
-  const needsAttention = devices.filter(d => d.status === "offline" || (d.battery !== undefined && d.battery < 20)).length;
-  const sorted = [...devices].sort((a,b) => (a.status === "offline" ? 0 : a.battery !== undefined && a.battery < 20 ? 1 : 2) - (b.status === "offline" ? 0 : b.battery !== undefined && b.battery < 20 ? 1 : 2));
-  const refresh = async () => { await refreshDevices(); setLastRefreshed(new Date()); };
-  const statusHeading = devicesError ? "Sensor status unavailable" : devicesLoading ? "Checking sensor status" : devices.length === 0 ? "No sensors assigned yet" : needsAttention > 0 ? `${needsAttention} ${needsAttention === 1 ? "sensor needs" : "sensors need"} attention` : "All sensors are online";
-  const statusDetail = devicesError ? "Check your connection, then refresh the data." : devicesLoading ? "Loading the latest readings from your devices." : devices.length === 0 ? "Contact Harit Vikas support to add sensors to your account." : `${online} online · ${offline} offline · ${lowBattery} low battery`;
+  const [, setClockTick] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setClockTick((n) => n + 1), 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const online = devices.filter((d) => d.status === "online").length;
+  const offline = devices.filter((d) => d.status === "offline").length;
+  const lowBattery = devices.filter((d) => d.battery !== undefined && d.battery < 20).length;
+  const needsAttention = devices.filter(
+    (d) => d.status === "offline" || (d.battery !== undefined && d.battery < 20)
+  ).length;
+
+  const sorted = [...devices].sort(
+    (a, b) =>
+      (a.status === "offline" ? 0 : a.battery !== undefined && a.battery < 20 ? 1 : 2) -
+      (b.status === "offline" ? 0 : b.battery !== undefined && b.battery < 20 ? 1 : 2)
+  );
+
+  const refresh = async () => {
+    await refreshDevices();
+    setLastRefreshed(new Date());
+  };
+
+  const statusHeading = devicesError
+    ? t.statusUnavailable
+    : devicesLoading
+      ? t.statusChecking
+      : devices.length === 0
+        ? t.statusNoDevices
+        : needsAttention > 0
+          ? t.statusAttention(needsAttention)
+          : t.statusAllOnline;
+
+  const statusDetail = devicesError
+    ? t.statusUnavailableDetail
+    : devicesLoading
+      ? t.statusCheckingDetail
+      : devices.length === 0
+        ? t.statusNoDevicesDetail
+        : t.statusSummaryCounts(online, offline, lowBattery);
+
+  const hasWarning = Boolean(devicesError || needsAttention > 0);
+  const isHealthy = !devicesError && !devicesLoading && devices.length > 0 && needsAttention === 0;
+
   const metrics = [
-    { label: "Total devices", value: devices.length, icon: RadioTower, note: "Assigned to your account", tone: "ink" },
-    { label: "Online now", value: online, icon: CircleCheck, note: "Currently connected", tone: "green" },
-    { label: "Offline", value: offline, icon: CloudSun, note: "Check power or connection", tone: "blue" },
-    { label: "Low battery", value: lowBattery, icon: BatteryLow, note: "Below 20% charge", tone: "orange" },
+    {
+      key: "total",
+      label: t.metrics.total.label,
+      value: devices.length,
+      icon: RadioTower,
+      note: t.metrics.total.note,
+      href: "/dashboard/devices?status=all",
+      accentClass: "text-[var(--text-primary)]",
+      dotColor: "var(--border-strong)",
+    },
+    {
+      key: "online",
+      label: t.metrics.online.label,
+      value: online,
+      icon: CircleCheck,
+      note: t.metrics.online.note,
+      href: "/dashboard/devices?status=online",
+      accentClass: "text-[var(--online-text)]",
+      dotColor: "var(--online-text)",
+    },
+    {
+      key: "offline",
+      label: t.metrics.offline.label,
+      value: offline,
+      icon: CloudOff,
+      note: t.metrics.offline.note,
+      href: "/dashboard/devices?status=offline",
+      accentClass: offline > 0 ? "text-[var(--offline-text)]" : "text-[var(--text-secondary)]",
+      dotColor: offline > 0 ? "var(--offline-text)" : "var(--border-strong)",
+    },
+    {
+      key: "lowBattery",
+      label: t.metrics.lowBattery.label,
+      value: lowBattery,
+      icon: BatteryLow,
+      note: t.metrics.lowBattery.note,
+      href: "/dashboard/devices?sort=battery&dir=asc",
+      accentClass: lowBattery > 0 ? "text-[var(--warning-text)]" : "text-[var(--text-secondary)]",
+      dotColor: lowBattery > 0 ? "var(--warning-text)" : "var(--border-strong)",
+    },
   ];
 
-  return <div className="page-shell aim-overview">
-    <div className="aim-overview-heading"><div><div className="aim-eyebrow">AIM / OVERVIEW</div><h1 className="page-title">Farm overview</h1><p className="page-subtitle">Sensor status and latest field readings.</p></div><Button onClick={refresh} disabled={devicesLoading} className="aim-refresh"><RefreshCw size={16} className={devicesLoading ? "animate-spin" : ""}/>{devicesLoading ? "Refreshing" : "Refresh data"}</Button></div>
+  const visibleDevices = sorted.slice(0, 5);
 
-    <div className="aim-section-heading"><div><span className="aim-eyebrow">NETWORK HEALTH</span><h2>At a glance</h2></div><span className="aim-asof">Updated {lastRefreshed ? freshness(lastRefreshed).label : "on page load"}</span></div>
-    <div className="aim-metric-grid">{metrics.map(({label,value,icon:Icon,note,tone}) => devicesLoading ? <MetricSkeleton key={label}/> : <article key={label} className={`aim-metric-card aim-tone-${tone}`}><div className="aim-metric-top"><span>{label}</span><Icon size={20} strokeWidth={1.7}/></div><div className="aim-metric-value">{value}</div><div className="aim-metric-bottom"><span className="aim-metric-indicator"/>{note}</div></article>)}</div>
+  return (
+    <div className="page-shell space-y-8">
+      <div className="page-heading">
+        <div>
+          <div className="text-[11px] font-bold tracking-[0.15em] text-[var(--brand-secondary)] uppercase">
+            {t.eyebrow}
+          </div>
+          <h1 className="page-title mt-2">{t.title}</h1>
+          <p className="page-subtitle">{t.subtitle}</p>
+        </div>
 
-    <section className="aim-device-section"><div className="aim-section-heading"><div><span className="aim-eyebrow">YOUR SENSORS</span><h2>Device activity</h2><p>Latest readings from your assigned devices</p></div>{devices.length > 0 && <Link href="/dashboard/devices" className="aim-view-all">View all devices</Link>}</div>
-      {devicesLoading ? <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{[0,1,2].map(i => <DeviceCardSkeleton key={i}/>)}</div> : devicesError ? <EmptyState title="Could not load devices" description="Check your connection and try again." action={<Button onClick={refresh}>Retry</Button>}/> : devices.length === 0 ? <EmptyState title="No devices assigned yet" description={customer ? "Contact Harit Vikas support to assign a device to your account." : "No matching customer profile was found. Contact Harit Vikas support."}/> : <div className="aim-device-list">{sorted.slice(0,5).map(device => { const age = freshness(device.live?.updatedAt ?? device.lastSeen); return <Link key={device.id} href={"/dashboard/devices/" + encodeURIComponent(device.id)} className="aim-device-row"><div className="aim-device-identity"><span className="aim-device-icon"><RadioTower size={19}/></span><span className="min-w-0"><strong className="block truncate">{device.id}</strong><small className="block">Updated {age.label}{age.stale ? " · stale" : ""}</small></span></div><span className="aim-device-reading"><Thermometer size={15}/>{reading(device.live?.temperature,"°C")}</span><span className="aim-device-reading"><Droplets size={15}/>{reading(device.live?.moisture,"%")}</span><span className="aim-device-battery"><BatteryBar value={device.battery}/></span><span className="aim-device-status"><StatusDot status={device.status}/></span></Link>; })}</div>}
-    </section>
-  </div>;
+        <Button onClick={refresh} disabled={devicesLoading}>
+          <RefreshCw size={16} className={devicesLoading ? "animate-spin" : ""} />
+          <span>{devicesLoading ? copy.common.refreshing : t.refreshData}</span>
+        </Button>
+      </div>
+
+      {/* Operational Health Banner (renders statusHeading & statusDetail) */}
+      <section
+        aria-live="polite"
+        className={`flex flex-col justify-between gap-4 rounded-lg border p-5 sm:flex-row sm:items-center ${
+          hasWarning
+            ? "border-[var(--warning-border)] bg-[var(--warning-bg)]"
+            : isHealthy
+              ? "border-[var(--brand-border)] bg-[var(--brand-subtle)]"
+              : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+        }`}
+      >
+        <div className="flex items-start gap-3.5">
+          <span
+            className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+              hasWarning
+                ? "bg-[var(--bg-surface)]/80 text-[var(--warning-text)]"
+                : isHealthy
+                  ? "bg-[var(--bg-surface)]/80 text-[var(--online-text)]"
+                  : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+            }`}
+          >
+            {hasWarning ? (
+              <AlertTriangle size={18} aria-hidden="true" />
+            ) : (
+              <CheckCircle2 size={18} aria-hidden="true" />
+            )}
+          </span>
+          <div>
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
+              {statusHeading}
+            </h2>
+            <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{statusDetail}</p>
+          </div>
+        </div>
+
+        {devices.length > 0 && (
+          <Link
+            href={offline > 0 ? "/dashboard/devices?status=offline" : "/dashboard/devices"}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+          >
+            <span>{needsAttention > 0 ? t.inspectAttention : t.viewAllDevices}</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        )}
+      </section>
+
+      {/* Network Health Metrics */}
+      <section>
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-bold tracking-[0.15em] text-[var(--brand-secondary)] uppercase">
+              {t.healthSectionEyebrow}
+            </span>
+            <h2 className="mt-1 text-lg font-bold tracking-tight text-[var(--text-primary)]">
+              {t.healthSectionTitle}
+            </h2>
+          </div>
+          <span className="text-xs text-[var(--text-secondary)]">
+            {t.updatedLabel}{" "}
+            {lastRefreshed ? freshness(lastRefreshed, locale).label : t.onPageLoad}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {metrics.map(({ key, label, value, icon: Icon, note, href, accentClass, dotColor }) =>
+            devicesLoading ? (
+              <MetricSkeleton key={key} />
+            ) : (
+              <Link
+                key={key}
+                href={href}
+                className="panel group flex min-h-[156px] flex-col justify-between p-5 transition-all hover:border-[var(--border-strong)]"
+              >
+                <div className="flex items-start justify-between gap-2 text-xs font-semibold text-[var(--text-secondary)] sm:text-sm">
+                  <span>{label}</span>
+                  <Icon size={19} strokeWidth={1.75} className={accentClass} aria-hidden="true" />
+                </div>
+                <div className="tabular my-3 text-3xl font-semibold leading-none tracking-tight text-[var(--text-primary)] sm:text-4xl">
+                  {value}
+                </div>
+                <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                  <span className="inline-flex items-center gap-2">
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ background: dotColor }}
+                    />
+                    {note}
+                  </span>
+                  <ArrowRight
+                    size={13}
+                    className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
+                </div>
+              </Link>
+            )
+          )}
+        </div>
+      </section>
+
+      {/* Device Activity List */}
+      <section>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-bold tracking-[0.15em] text-[var(--brand-secondary)] uppercase">
+              {t.devicesEyebrow}
+            </span>
+            <h2 className="mt-1 text-lg font-bold tracking-tight text-[var(--text-primary)]">
+              {t.devicesTitle}
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{t.devicesSubtitle}</p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {devices.length > visibleDevices.length && (
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                {t.showingCount(visibleDevices.length, devices.length)}
+              </span>
+            )}
+            {devices.length > 0 && (
+              <Link
+                href="/dashboard/devices"
+                className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-[var(--brand-secondary)] hover:underline"
+              >
+                <span>{t.viewAllDevices}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {devicesLoading ? (
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <DeviceCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : devicesError ? (
+          <EmptyState
+            title={t.loadErrorTitle}
+            description={t.loadErrorDesc}
+            action={<Button onClick={refresh}>{copy.common.retry}</Button>}
+          />
+        ) : devices.length === 0 ? (
+          <EmptyState
+            title={t.emptyTitle}
+            description={customer ? t.emptyCustomerDesc : t.emptyNoCustomerDesc}
+          />
+        ) : (
+          <div className="panel overflow-hidden">
+            <ul className="divide-y divide-[var(--border-subtle)]">
+              {visibleDevices.map((device) => {
+                const age = freshness(device.live?.updatedAt ?? device.lastSeen, locale);
+                return (
+                  <li key={device.id}>
+                    <Link
+                      href={`/dashboard/devices/${encodeURIComponent(device.id)}`}
+                      className="grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors hover:bg-[var(--bg-subtle)] sm:grid-cols-[minmax(160px,2fr)_1fr_1fr_1fr_auto]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--brand-subtle)] text-[var(--brand-secondary)]">
+                          <RadioTower size={18} aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0">
+                          <strong className="mono block truncate text-sm font-semibold text-[var(--text-primary)]">
+                            {device.id}
+                          </strong>
+                          <small className="block text-xs text-[var(--text-secondary)]">
+                            {t.updatedPrefix} {age.label}
+                            {age.stale ? ` · ${copy.common.stale}` : ""}
+                          </small>
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-4 sm:contents">
+                        <span className="inline-flex items-center gap-1.5 text-sm tabular text-[var(--text-primary)]">
+                          <Thermometer size={15} className="text-[var(--text-secondary)]" aria-hidden="true" />
+                          {reading(device.live?.temperature, "°C")}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 text-sm tabular text-[var(--text-primary)]">
+                          <Droplets size={15} className="text-[var(--text-secondary)]" aria-hidden="true" />
+                          {reading(device.live?.moisture, "%")}
+                        </span>
+                        <span>
+                          <BatteryBar value={device.battery} />
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 sm:justify-end">
+                        <StatusDot
+                          status={device.status}
+                          labels={{
+                            online: copy.common.online,
+                            offline: copy.common.offline,
+                            warning: copy.common.warning,
+                          }}
+                        />
+                        <ArrowRight size={15} className="text-[var(--text-secondary)]" aria-hidden="true" />
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </section>
+    </div>
+  );
 }

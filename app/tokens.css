@@ -1,23 +1,156 @@
 :root {
-  --font-sans: "AIM Sans", "AIM Bengali", "Noto Sans", sans-serif;
-  --font-mono: "AIM Sans", "Noto Sans", sans-serif;
-  --text-12: 12px; --text-14: 14px; --text-16: 16px; --text-20: 20px; --text-28: 28px;
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
-  --radius-6: 12px; --radius-8: 20px; --shadow-menu: 0 14px 35px rgba(29, 36, 30, .12);
-  --bg-canvas: #f7f8f6; --bg-surface: #fff; --bg-subtle: #f3f5f2; --bg-muted: #e9eeea;
-  --text-primary: #18211c; --text-secondary: #657169; --text-tertiary: #657169;
-  --border-subtle: #e2e7e1; --border-strong: #bdc8bf;
-  --brand-primary: #207d59; --brand-hover: #176447; --brand-subtle: #e8f4ed; --brand-border: #abd0b6; --focus: #227f59;
-  --online-text: #176546; --online-bg: #e8f3ec; --offline-text: #a43e36; --offline-bg: #faebe8;
-  --warning-text: #805418; --warning-bg: #fff4df; --warning-border: #e7c98d;
-  --chart-axis-text: #4f5c52; --chart-grid: #dce2d9; --calendar-scheme: light;
+  --font-sans: var(--font-jakarta), "AIM Sans", "AIM Bengali", "AIM Devanagari", "Noto Sans", sans-serif;
+  --font-mono: var(--font-jakarta), "AIM Sans", "Noto Sans", sans-serif;
+  --text-12: 12px;
+  --text-14: 14px;
+  --text-16: 16px;
+  --text-20: 20px;
+  --text-28: 28px;
+  --radius-4: 4px;
+  --radius-6: 8px;
+  --radius-8: 12px;
+  --shadow-menu: 0 12px 28px rgba(20, 25, 21, 0.1), 0 1px 4px rgba(20, 25, 21, 0.06);
+
+  --bg-canvas: #F5F4EE;
+  --bg-subtle: #EAE8DF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FAF9F5;
+  --bg-muted: #DFDDD2;
+
+  --text-primary: #141915;
+  --text-secondary: #4D574F;
+  --text-tertiary: #667067;
+
+  --border-subtle: #D6D4C9;
+  --border-strong: #B4B2A4;
+
+  --brand-primary: #183B29;
+  --brand-secondary: #2B5B40;
+  --brand-hover: #214E36;
+  --brand-subtle: #E6EDE4;
+  --brand-border: #A8BEAA;
+  --brand-accent: #B9DC6F;
+  --brand-olive: #5C6B4E;
+  --brand-on-primary: #FFFFFF;
+  --focus: #183B29;
+
+  --studio-surface: #EAE8DF;
+  --studio-spotlight: rgba(255, 255, 255, 0.72);
+  --studio-shadow: rgba(20, 28, 22, 0.18);
+  --studio-ring: rgba(24, 59, 41, 0.08);
+
+  --online-text: #1A5E3A;
+  --online-bg: #E5EFE8;
+  --offline-text: #9A372F;
+  --offline-bg: #F8E9E6;
+  --warning-text: #7A4F15;
+  --warning-bg: #FBF1DA;
+  --warning-border: #DFC080;
+
+  --chart-axis-text: #525C54;
+  --chart-grid: #DFDDD2;
+  --chart-line: #183B29;
+  --calendar-scheme: light;
 }
+
 [data-theme="dark"] {
-  --bg-canvas: #101511; --bg-surface: #1d241f; --bg-subtle: #252d27; --bg-muted: #303a32;
-  --text-primary: #f1f5f1; --text-secondary: #b7c4ba; --text-tertiary: #b7c4ba;
-  --border-subtle: #354139; --border-strong: #6e8073;
-  --brand-primary: #71c79a; --brand-hover: #91d7ae; --brand-subtle: #1a3b29; --brand-border: #36694b; --focus: #91d7ae;
-  --online-text: #91d7ae; --online-bg: #1a3b29; --offline-text: #f2a89e; --offline-bg: #492923;
-  --warning-text: #f1cc89; --warning-bg: #42351e; --warning-border: #80642c;
-  --chart-axis-text: #b7c5b9; --chart-grid: #334238; --calendar-scheme: dark;
+  --bg-canvas: #101411;
+  --bg-subtle: #161C17;
+  --bg-surface: #1B231D;
+  --bg-elevated: #202922;
+  --bg-muted: #242E26;
+
+  --text-primary: #F1F0EA;
+  --text-secondary: #A6B0A8;
+  --text-tertiary: #8D978F;
+
+  --border-subtle: #2A342C;
+  --border-strong: #414F44;
+
+  --brand-primary: #B9DC6F;
+  --brand-secondary: #83BD90;
+  --brand-hover: #CAE78C;
+  --brand-subtle: #1B2E22;
+  --brand-border: #35523F;
+  --brand-accent: #B9DC6F;
+  --brand-olive: #98B07C;
+  --brand-on-primary: #101411;
+  --focus: #B9DC6F;
+
+  --studio-surface: #151C17;
+  --studio-spotlight: rgba(185, 220, 111, 0.09);
+  --studio-shadow: rgba(0, 0, 0, 0.55);
+  --studio-ring: rgba(185, 220, 111, 0.14);
+
+  --online-text: #8AD49E;
+  --online-bg: #182E20;
+  --offline-text: #ECA298;
+  --offline-bg: #3D211D;
+  --warning-text: #E9C27B;
+  --warning-bg: #352B17;
+  --warning-border: #6F5729;
+
+  --chart-axis-text: #9CA69E;
+  --chart-grid: #273229;
+  --chart-line: #B9DC6F;
+  --calendar-scheme: dark;
+}
+
+/* Swiss Editorial & Industrial Product Scope (Landing Page Only) */
+html:has(.swiss-landing) {
+  --bg-canvas: #FFFFFF;
+  --bg-subtle: #F4F4F3;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F8F8F7;
+  --bg-muted: #E6E6E4;
+
+  --text-primary: #111211;
+  --text-secondary: #585A58;
+  --text-tertiary: #717371;
+
+  --border-subtle: #E4E4E2;
+  --border-strong: #C6C7C4;
+
+  --brand-primary: #111211;
+  --brand-secondary: #0D7A52;
+  --brand-hover: #2A2B2A;
+  --brand-subtle: #EDF6F2;
+  --brand-border: #B3D9C8;
+  --brand-accent: #11A46E;
+  --brand-on-primary: #FFFFFF;
+  --focus: #0D7A52;
+
+  --online-text: #0D7A52;
+  --warning-text: #8C5810;
+  --warning-bg: #FAF3E6;
+  --warning-border: #E2CCA2;
+}
+
+html[data-theme="dark"]:has(.swiss-landing) {
+  --bg-canvas: #111211;
+  --bg-subtle: #181918;
+  --bg-surface: #1B1C1B;
+  --bg-elevated: #222322;
+  --bg-muted: #2A2B2A;
+
+  --text-primary: #F4F4F3;
+  --text-secondary: #A1A3A1;
+  --text-tertiary: #848684;
+
+  --border-subtle: #2A2B2A;
+  --border-strong: #3E403E;
+
+  --brand-primary: #F4F4F3;
+  --brand-secondary: #18B87D;
+  --brand-hover: #E0E1DF;
+  --brand-subtle: #13281F;
+  --brand-border: #1F4E3B;
+  --brand-accent: #11A46E;
+  --brand-on-primary: #111211;
+  --focus: #18B87D;
+
+  --online-text: #18B87D;
+  --warning-text: #E2B466;
+  --warning-bg: #292214;
+  --warning-border: #5B4721;
 }

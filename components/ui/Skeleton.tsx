@@ -11,9 +11,12 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 export function MetricSkeleton() {
   return (
-    <div className="bg-[var(--bg-surface)] p-4 space-y-3">
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="h-8 w-16" />
+    <div className="panel min-h-[156px] p-5 flex flex-col justify-between">
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-5 w-5 rounded-full" />
+      </div>
+      <Skeleton className="h-9 w-16 my-3" />
       <Skeleton className="h-3 w-32" />
     </div>
   );
@@ -21,7 +24,7 @@ export function MetricSkeleton() {
 
 export function DeviceCardSkeleton() {
   return (
-    <div className="panel p-4 space-y-4">
+    <div className="panel p-5 space-y-4">
       <div className="flex items-center justify-between">
         <Skeleton className="h-5 w-28" />
         <Skeleton className="h-5 w-16 rounded-full" />
