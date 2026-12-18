@@ -207,9 +207,9 @@ input[type="date"] { color-scheme: var(--calendar-scheme); }
   font-weight: 550;
   transition: background 0.15s, color 0.15s;
 }
-.aim-nav-link:hover { background: #1B261E; color: #FFFFFF; }
-.aim-nav-link.is-active { background: #233328; color: #FFFFFF; }
-.aim-nav-link.is-active svg { color: #B9DC6F; }
+.aim-nav-link:hover { background: #19291F; color: #FFFFFF; }
+.aim-nav-link.is-active { background: #1B3325; color: #FFFFFF; }
+.aim-nav-link.is-active svg { color: #F2F3F0; }
 .aim-sidebar-footer { border-top: 1px solid #253028; padding: 16px 4px 0; }
 .aim-sidebar-profile { display: flex; align-items: center; gap: 10px; padding: 0 4px 12px; font-size: 13px; }
 .aim-sidebar-profile small { margin-top: 2px; color: #8B968D; font-size: 11px; }
@@ -220,8 +220,8 @@ input[type="date"] { color-scheme: var(--calendar-scheme); }
   height: 32px;
   flex: 0 0 32px;
   border-radius: 6px;
-  background: #B9DC6F;
-  color: #101411;
+  background: #F2F3F0;
+  color: #0E1411;
   font-weight: 700;
 }
 .aim-signout {

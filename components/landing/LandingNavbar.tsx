@@ -94,6 +94,7 @@ export function LandingNavbar({
   return (
     <header
       data-scrolled={scrolled}
+      data-menu-open={menuOpen}
       className={`sticky top-0 z-50 w-full border-b transition-colors duration-150 ${
         scrolled
           ? "border-[var(--border-strong)] bg-[var(--bg-canvas)]"
@@ -102,12 +103,12 @@ export function LandingNavbar({
     >
       <nav
         aria-label={t.mainLabel}
-        className="mx-auto flex h-16 w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12"
+        className="mx-auto flex h-16 w-full items-center justify-between gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-12"
       >
         <Link
           href="/"
           onClick={scrollToTop}
-          className="inline-flex shrink-0 items-center gap-2.5 py-1.5 pr-1"
+          className="inline-flex shrink-0 items-center gap-2.5 py-1.5 pr-1 lg:justify-self-start"
           aria-label="AIM × SAAYA by Harit Vikas"
         >
           <Image
@@ -124,7 +125,7 @@ export function LandingNavbar({
         </Link>
 
         {/* Desktop navigation links */}
-        <div className="hidden h-full items-center gap-8 lg:flex">
+        <div className="hidden h-full items-center gap-8 lg:flex lg:justify-self-center">
           {navItems.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -144,7 +145,7 @@ export function LandingNavbar({
                     layoutId={prefersReduced ? undefined : "landing-nav-underline"}
                     aria-hidden="true"
                     transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--brand-secondary)]"
+                    className="absolute inset-x-0 bottom-[8px] h-[2px] rounded-full bg-[var(--brand-secondary)]"
                   />
                 )}
               </a>
@@ -153,7 +154,7 @@ export function LandingNavbar({
         </div>
 
         {/* Desktop controls + CTA */}
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 lg:flex lg:justify-self-end">
           <LanguageSwitcher label={t.languageLabel} compact />
           <Link
             href="/login"

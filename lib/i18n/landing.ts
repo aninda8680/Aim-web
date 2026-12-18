@@ -19,6 +19,7 @@ export interface LandingCopy {
   hero: {
     eyebrow: string;
     headline: string;
+    headlineLines?: string[];
     description: string;
     exploreAim: string;
     viewSaaya: string;
@@ -26,6 +27,13 @@ export interface LandingCopy {
     probeAlt: string;
     probeIndex: string;
     probeCaption: string;
+    discoverLabel: string;
+    sensorStripLabel: string;
+    sensorMetrics: { label: string; unit?: string }[];
+    annotations: {
+      oled: { title: string; detail: string };
+      stem: { title: string; detail: string };
+    };
     specs: { label: string; value: string }[];
   };
   hardware: {
@@ -161,20 +169,34 @@ export const landingCopy: Record<Locale, LandingCopy> = {
     },
     hero: {
       eyebrow: "AIM",
-      headline: "Precision soil monitoring.",
+      headline: "Intelligence beneath the surface.",
+      headlineLines: ["Intelligence", "beneath the", "surface."],
       description:
-        "Measure soil moisture, temperature, pH, electrical conductivity and NPK nutrients. Monitor your field through SAAYA.",
+        "Measure what matters beneath your crops. AIM captures soil conditions and connects your field to SAAYA.",
       exploreAim: "Explore AIM",
       viewSaaya: "View SAAYA",
       signIn: "Sign in",
-      probeAlt: "AIM soil monitoring probe with hexagonal top enclosure and ground stem",
+      probeAlt: "AIM soil monitoring probe with hexagonal top enclosure, dual OLED screens, and ground stem",
       probeIndex: "01",
-      probeCaption: "AIM Field Probe — Dual-OLED housing & root-zone stem",
+      probeCaption: "AIM Field Probe",
+      sensorStripLabel: "Root-zone telemetry",
+      sensorMetrics: [
+        { label: "Soil Moisture", unit: "%" },
+        { label: "Temperature", unit: "°C" },
+        { label: "Soil pH" },
+        { label: "EC", unit: "µS/cm" },
+        { label: "NPK", unit: "mg/kg" },
+      ],
+      annotations: {
+        oled: { title: "Dual OLED", detail: "Live field readout" },
+        stem: { title: "Root-Zone Stem", detail: "Subsurface sensing" },
+      },
       specs: [
         { label: "Soil parameters", value: "Moisture · Temp · pH · EC · NPK" },
         { label: "Field telemetry", value: "Battery % · Status · GPS coordinates" },
         { label: "Data export", value: "Daily curves · CSV records" },
       ],
+      discoverLabel: "Discover the system",
     },
     hardware: {
       sectionIndex: "01 · AIM HARDWARE",
@@ -451,20 +473,33 @@ export const landingCopy: Record<Locale, LandingCopy> = {
     },
     hero: {
       eyebrow: "AIM",
-      headline: "নির্ভুল মাটি পর্যবেক্ষণ।",
+      headline: "মাটির নিচের প্রকৃত তথ্য, হাতের নাগালে।",
       description:
-        "মাটির আর্দ্রতা, তাপমাত্রা, pH, ইলেকট্রিক্যাল কনডাক্টিভিটি এবং NPK পুষ্টি উপাদান মাপুন। SAAYA-এর মাধ্যমে আপনার জমি পর্যবেক্ষণ করুন।",
+        "ফসলের শিকড় অঞ্চলের প্রয়োজনীয় উপাদান পরিমাপ করুন। AIM মাটির অবস্থা সংগ্রহ করে আপনার জমিকে SAAYA-এর সাথে যুক্ত করে।",
       exploreAim: "AIM দেখুন",
       viewSaaya: "SAAYA দেখুন",
       signIn: "সাইন ইন",
-      probeAlt: "ষড়ভুজ টপ হাউজিং ও গ্রাউন্ড স্টেমসহ AIM মাটি পর্যবেক্ষণ প্রোব",
+      probeAlt: "ষড়ভুজ টপ হাউজিং, ডুয়াল OLED স্ক্রিন ও গ্রাউন্ড স্টেমসহ AIM মাটি পর্যবেক্ষণ প্রোব",
       probeIndex: "০১",
-      probeCaption: "AIM ফিল্ড প্রোব — ডুয়াল-OLED হাউজিং ও রুট-জোন স্টেম",
+      probeCaption: "AIM ফিল্ড প্রোব",
+      sensorStripLabel: "শিকড় অঞ্চলের পরিমাপ",
+      sensorMetrics: [
+        { label: "আর্দ্রতা", unit: "%" },
+        { label: "তাপমাত্রা", unit: "°C" },
+        { label: "মাটির pH" },
+        { label: "EC", unit: "µS/cm" },
+        { label: "NPK", unit: "mg/kg" },
+      ],
+      annotations: {
+        oled: { title: "ডুয়াল OLED", detail: "মাঠেই সরাসরি রিডিং" },
+        stem: { title: "রুট-জোন স্টেম", detail: "মাটির নিচে পরিমাপ" },
+      },
       specs: [
         { label: "মাটির পরিমাপ", value: "আর্দ্রতা · তাপমাত্রা · pH · EC · NPK" },
         { label: "মাঠের তথ্য", value: "ব্যাটারি % · অবস্থা · GPS অবস্থান" },
         { label: "ডেটা রপ্তানি", value: "দৈনিক গ্রাফ · CSV রেকর্ড" },
       ],
+      discoverLabel: "সিস্টেম দেখুন",
     },
     hardware: {
       sectionIndex: "০১ · AIM হার্ডওয়্যার",
@@ -741,20 +776,33 @@ export const landingCopy: Record<Locale, LandingCopy> = {
     },
     hero: {
       eyebrow: "AIM",
-      headline: "सटीक मिट्टी निगरानी।",
+      headline: "ज़मीन की सतह के नीचे की सटीक समझ।",
       description:
-        "मिट्टी की नमी, तापमान, pH, इलेक्ट्रिकल कंडक्टिविटी और NPK पोषक तत्व मापें। SAAYA के माध्यम से अपने खेत की निगरानी करें।",
+        "अपनी फ़सलों के नीचे जो मायने रखता है उसे मापें। AIM मिट्टी की स्थिति कैप्चर करता है और आपके खेत को SAAYA से जोड़ता है।",
       exploreAim: "AIM देखें",
       viewSaaya: "SAAYA देखें",
       signIn: "साइन इन",
-      probeAlt: "हेक्सागोनल टॉप हाउसिंग और ग्राउंड स्टेम वाला AIM मिट्टी निगरानी प्रोब",
+      probeAlt: "हेक्सागोनल टॉप हाउसिंग, डुअल OLED स्क्रीन और ग्राउंड स्टेम वाला AIM मिट्टी निगरानी प्रोब",
       probeIndex: "०१",
-      probeCaption: "AIM फ़ील्ड प्रोब — डुअल-OLED हाउसिंग व रूट-ज़ोन स्टेम",
+      probeCaption: "AIM फ़ील्ड प्रोब",
+      sensorStripLabel: "जड़ क्षेत्र के पैरामीटर",
+      sensorMetrics: [
+        { label: "नमी", unit: "%" },
+        { label: "तापमान", unit: "°C" },
+        { label: "मिट्टी pH" },
+        { label: "EC", unit: "µS/cm" },
+        { label: "NPK", unit: "mg/kg" },
+      ],
+      annotations: {
+        oled: { title: "डुअल OLED", detail: "खेत पर लाइव रीडिंग" },
+        stem: { title: "रूट-ज़ोन स्टेम", detail: "ज़मीन के नीचे मापन" },
+      },
       specs: [
         { label: "मिट्टी पैरामीटर", value: "नमी · तापमान · pH · EC · NPK" },
         { label: "फ़ील्ड ट्रैकिंग", value: "बैटरी % · स्थिति · GPS लोकेशन" },
         { label: "डेटा एक्सपोर्ट", value: "दैनिक ग्राफ़ · CSV रिकॉर्ड" },
       ],
+      discoverLabel: "सिस्टम देखें",
     },
     hardware: {
       sectionIndex: "०१ · AIM हार्डवेयर",

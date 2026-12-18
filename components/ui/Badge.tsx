@@ -9,7 +9,7 @@ interface BadgeProps {
 export function Badge({ variant = "neutral", children, className = "" }: BadgeProps) {
   const styles: Record<string, string> = {
     online:
-      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30",
+      "bg-[#ECEEED] text-[#09482F] border-[#BAC4BD] dark:bg-[#152D20] dark:text-[#F2F3F0] dark:border-[#284C37]",
     offline:
       "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30",
     warning:

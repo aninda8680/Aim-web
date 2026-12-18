@@ -19,7 +19,13 @@ export function LaunchHardware() {
       className="launch-hardware"
     >
       <div className="hw-min-shell">
-        <div className="hw-min-head">
+        <motion.div
+          className="hw-min-head"
+          initial={reduced ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+        >
           <div className="hw-min-head-left">
             <span className="hw-min-kicker">{t.sectionIndex}</span>
             <h2
@@ -30,7 +36,7 @@ export function LaunchHardware() {
             </h2>
           </div>
           <p className="hw-min-lead">{t.lead}</p>
-        </div>
+        </motion.div>
 
         <div className="hw-matrix">
           {t.chapters.map((chapter, idx) => (

@@ -3,60 +3,16 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { landingCopy, type MetricKey } from "@/lib/i18n";
+import {
+  METRIC_BOUNDS,
+  METRIC_KEYS,
+  buildMetricPoints,
+  buildSmoothCurvePath,
+} from "@/lib/soilMetrics";
 import { usePreferences } from "@/context/PreferencesContext";
 import { EASE_OUT_EXPO, Reveal } from "@/components/motion/MotionPrimitives";
 
-const METRIC_KEYS: MetricKey[] = ["moisture", "temperature", "ph", "ec", "n", "p", "k"];
-
-const METRIC_BOUNDS: Record<MetricKey, { min: number; max: number }> = {
-  moisture: { min: 35, max: 50 },
-  temperature: { min: 20, max: 32 },
-  ph: { min: 6.0, max: 7.5 },
-  ec: { min: 1200, max: 1600 },
-  n: { min: 50, max: 80 },
-  p: { min: 30, max: 55 },
-  k: { min: 65, max: 95 },
-};
-
 const TIME_SLOTS = ["06:00", "08:30", "11:00", "14:00", "16:30", "19:00", "22:00"];
-
-interface PointCoord {
-  x: number;
-  y: number;
-}
-
-function buildPoints(
-  series: number[],
-  domainMin: number,
-  domainMax: number,
-  width = 520,
-  height = 170
-): PointCoord[] {
-  const padX = 14;
-  const padY = 20;
-  const usableW = width - padX * 2;
-  const usableH = height - padY * 2;
-  const range = Math.max(0.01, domainMax - domainMin);
-
-  return series.map((val, i) => {
-    const clamped = Math.min(domainMax, Math.max(domainMin, val));
-    const x = padX + (i / Math.max(1, series.length - 1)) * usableW;
-    const y = padY + (1 - (clamped - domainMin) / range) * usableH;
-    return { x, y };
-  });
-}
-
-function buildSmoothPath(pts: PointCoord[]): string {
-  if (pts.length === 0) return "";
-  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-  for (let i = 1; i < pts.length; i++) {
-    const prev = pts[i - 1];
-    const curr = pts[i];
-    const cx = ((prev.x + curr.x) / 2).toFixed(1);
-    d += ` C ${cx} ${prev.y.toFixed(1)}, ${cx} ${curr.y.toFixed(1)}, ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
-  }
-  return d;
-}
 
 export function SensorSpecSection() {
   const { locale, hydrated } = usePreferences();
@@ -70,8 +26,8 @@ export function SensorSpecSection() {
 
   const active = t.parameters[selected];
   const bounds = METRIC_BOUNDS[selected];
-  const pts = buildPoints(active.series, bounds.min, bounds.max);
-  const pathD = buildSmoothPath(pts);
+  const pts = buildMetricPoints(active.series, bounds.min, bounds.max);
+  const pathD = buildSmoothCurvePath(pts);
 
   const inspectIdx = hoveredIdx ?? active.series.length - 1;
   const inspectVal = active.formattedSeries[inspectIdx] ?? active.exampleValue;
