@@ -1,22 +1,17 @@
-# Aim-user-Web
+# AIM — Harit Vikas Soil Intelligence
 
-A starter website built with Next.js 16, React 19, TypeScript, and Tailwind CSS 4.
+Web application and telemetry portal for **AIM** by **Harit Vikas Technology Pvt Ltd**, built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, and Firebase.
 
-## Run locally
+## About AIM
 
-```bash
-npm install
-npm run dev
-```
+**AIM** is a root-zone soil monitoring field probe and cloud telemetry portal designed for growers, farm managers, agronomy teams, and agricultural organizations.
 
-Open http://localhost:3000. Edit `app/page.tsx` to replace the starter page, and use `app/globals.css` for global styles.
-
-## Commands
-
-- `npm run dev` starts the development server.
-- `npm run build` creates a production build.
-- `npm run start` serves the production build.
-- `npm run lint` checks the code with ESLint.
+- **Soil & device measurements:** Captures root-zone soil moisture (`%`), temperature (`°C`), soil `pH`, electrical conductivity (`µS/cm`), and estimated nitrogen (`N`), phosphorus (`P`), and potassium (`K`) (`mg/kg`), along with battery percentage, online/offline status, freshness timestamps, and GPS coordinates.
+- **Public landing page (`/`):** Presents AIM hardware modules, measurement specifications, field workflow, and the launch waitlist signup form.
+- **Monitoring portal (`/login`, `/dashboard`):**
+  - **Customer view:** Authenticated users can monitor their assigned AIM probes, inspect live telemetry, explore daily sensor trends and monthly/yearly summaries, inspect raw timestamped readings, and export CSV records.
+  - **Admin view:** Accounts registered in Firestore `admins/{uid}` can view all fleet devices, browse the customer directory (`/dashboard/customers`), and manage or export waitlist signups (`/dashboard/waitlist`).
+- **Localization & themes:** Supports English, Bengali, and Hindi interfaces along with light and dark color themes.
 
 ## AIM waitlist
 
