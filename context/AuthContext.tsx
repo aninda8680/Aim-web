@@ -4,16 +4,23 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { User, onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import {
+  AdminProfile,
   CustomerProfile,
   UserDeviceSummary,
+  WaitlistEntry,
   fetchUserDevices,
   getCustomerDisplayName,
 } from "@/lib/userDevices";
 
 interface AuthContextValue {
   user: User | null;
+  admin: AdminProfile | null;
+  isAdmin: boolean;
   customerId: string | null;
   customer: CustomerProfile | null;
+  customers: CustomerProfile[];
+  waitlist: WaitlistEntry[];
+  waitlistError: boolean;
   displayName: string;
   devices: UserDeviceSummary[];
   loading: boolean;
@@ -25,8 +32,13 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
+  admin: null,
+  isAdmin: false,
   customerId: null,
   customer: null,
+  customers: [],
+  waitlist: [],
+  waitlistError: false,
   displayName: "User",
   devices: [],
   loading: true,
@@ -38,8 +50,12 @@ const AuthContext = createContext<AuthContextValue>({
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [admin, setAdmin] = useState<AdminProfile | null>(null);
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
+  const [customers, setCustomers] = useState<CustomerProfile[]>([]);
+  const [waitlist, setWaitlist] = useState<WaitlistEntry[]>([]);
+  const [waitlistError, setWaitlistError] = useState(false);
   const [devices, setDevices] = useState<UserDeviceSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [devicesLoading, setDevicesLoading] = useState(false);
@@ -48,16 +64,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loadUserScope = useCallback(async (firebaseUser: User) => {
     setDevicesLoading(true);
     setDevicesError(false);
+    setWaitlistError(false);
     try {
       const result = await fetchUserDevices(firebaseUser);
+      setAdmin(result.admin);
       setCustomerId(result.customerId);
       setCustomer(result.customer);
+      setCustomers(result.customers);
       setDevices(result.devices);
+
+      if (result.admin) {
+        try {
+          const token = await firebaseUser.getIdToken();
+          const res = await fetch("/api/admin/waitlist", {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          });
+          if (!res.ok) throw new Error(`Waitlist HTTP ${res.status}`);
+          const data = (await res.json()) as { entries?: WaitlistEntry[] };
+          setWaitlist(Array.isArray(data.entries) ? data.entries : []);
+        } catch (err) {
+          console.warn("Failed to load waitlist entries:", err);
+          setWaitlistError(true);
+          setWaitlist([]);
+        }
+      } else {
+        setWaitlist([]);
+      }
     } catch (err) {
       console.error("Failed to load user devices:", err);
       setDevicesError(true);
+      setAdmin(null);
       setCustomerId(null);
       setCustomer(null);
+      setCustomers([]);
+      setWaitlist([]);
       setDevices([]);
     } finally {
       setDevicesLoading(false);
@@ -70,8 +111,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (firebaseUser) {
         await loadUserScope(firebaseUser);
       } else {
+        setAdmin(null);
         setCustomerId(null);
         setCustomer(null);
+        setCustomers([]);
+        setWaitlist([]);
+        setWaitlistError(false);
         setDevices([]);
       }
       setLoading(false);
@@ -89,14 +134,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signOut(auth);
   }, []);
 
-  const displayName = getCustomerDisplayName(customer, user?.email);
+  const displayName = getCustomerDisplayName(
+    customer,
+    admin?.email ?? user?.email
+  );
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        admin,
+        isAdmin: Boolean(admin),
         customerId,
         customer,
+        customers,
+        waitlist,
+        waitlistError,
         displayName,
         devices,
         loading,

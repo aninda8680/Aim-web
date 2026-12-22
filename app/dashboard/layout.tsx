@@ -18,7 +18,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const { user, customer, displayName, loading, logout } = useAuth();
+  const { user, admin, isAdmin, customer, displayName, loading, logout } = useAuth();
   const { locale } = usePreferences();
   const t = portalCopy[locale].shell;
 
@@ -57,7 +57,7 @@ export default function DashboardLayout({
     );
   }
 
-  if (customer?.status && customer.status.toLowerCase() === "inactive") {
+  if (!isAdmin && customer?.status && customer.status.toLowerCase() === "inactive") {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-[var(--bg-canvas)] p-6">
         <div className="panel w-full max-w-md space-y-4 p-6">
@@ -85,6 +85,8 @@ export default function DashboardLayout({
         onLogout={handleLogout}
         userEmail={user.email}
         displayName={displayName}
+        isAdmin={isAdmin}
+        adminRole={admin?.role}
         isMobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />

@@ -4,14 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, LogOut, Menu, RadioTower, UserRound, X } from "lucide-react";
+import { LayoutGrid, LogOut, Mail, Menu, RadioTower, UserRound, Users, X } from "lucide-react";
 import { portalCopy } from "@/lib/i18n";
 import { usePreferences } from "@/context/PreferencesContext";
+import { Badge } from "@/components/ui/Badge";
 
 interface SidebarProps {
   onLogout: () => void;
   userEmail?: string | null;
   displayName?: string;
+  isAdmin?: boolean;
+  adminRole?: string;
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
 }
@@ -20,6 +23,8 @@ export default function Sidebar({
   onLogout,
   userEmail,
   displayName,
+  isAdmin = false,
+  adminRole,
   isMobileOpen = false,
   onCloseMobile,
 }: SidebarProps) {
@@ -45,6 +50,12 @@ export default function Sidebar({
   const navItems = [
     { name: t.overview, path: "/dashboard", icon: LayoutGrid },
     { name: t.devices, path: "/dashboard/devices", icon: RadioTower },
+    ...(isAdmin
+      ? [
+          { name: t.customers, path: "/dashboard/customers", icon: Users },
+          { name: t.waitlist, path: "/dashboard/waitlist", icon: Mail },
+        ]
+      : []),
     { name: t.account, path: "/dashboard/account", icon: UserRound },
   ];
 
@@ -121,7 +132,14 @@ export default function Sidebar({
             {(displayName || userEmail || "S").charAt(0).toUpperCase()}
           </span>
           <span className="aim-profile-details min-w-0">
-            <strong className="block truncate">{displayName || "User"}</strong>
+            <strong className="flex items-center gap-1.5 truncate">
+              <span className="truncate">{displayName || "User"}</span>
+              {isAdmin && (
+                <Badge variant="online" className="!px-1.5 !py-0 text-[10px] uppercase">
+                  {adminRole || t.adminRoleFallback}
+                </Badge>
+              )}
+            </strong>
             <small className="block truncate">{userEmail || "SAAYA"}</small>
           </span>
         </div>

@@ -16,6 +16,19 @@ export interface FirestoreTimestamp {
 
 export type TimestampValue = FirestoreTimestamp | string | number | Date | null | undefined;
 
+export interface AdminProfile {
+  id: string;
+  email?: string;
+  role?: string;
+}
+
+export interface WaitlistEntry {
+  id: string;
+  name: string;
+  email: string;
+  joinedAt: string | null;
+}
+
 export interface CustomerProfile {
   id: string;
   name?: string;
@@ -30,10 +43,13 @@ export interface CustomerProfile {
 
 export interface UserDeviceSummary {
   id: string;
+  name?: string;
   status: "online" | "offline";
   battery?: number;
   firmwareVersion?: string;
   owner?: string;
+  ownerName?: string;
+  ownerEmail?: string;
   lastSeen?: TimestampValue;
   live?: {
     temperature?: number;
@@ -175,84 +191,207 @@ export async function resolveOwnedDeviceIds(
   };
 }
 
+export async function findAdminForUser(user: User): Promise<AdminProfile | null> {
+  try {
+    const adminSnap = await getDoc(doc(db, "admins", user.uid));
+    if (!adminSnap.exists()) return null;
+    return {
+      id: adminSnap.id,
+      ...(adminSnap.data() as Omit<AdminProfile, "id">),
+    };
+  } catch (err) {
+    console.warn("Could not check admin record:", err);
+    return null;
+  }
+}
+
+async function fetchSingleDeviceSummary(
+  deviceId: string,
+  preloadedDevData?: Record<string, unknown>,
+  ownerMeta?: { owner?: string; ownerName?: string; ownerEmail?: string }
+): Promise<UserDeviceSummary> {
+  let devData: Record<string, unknown> = preloadedDevData ?? {};
+  let statusData: Record<string, unknown> = {};
+  let liveData: Record<string, unknown> = {};
+
+  if (!preloadedDevData) {
+    try {
+      const devSnap = await getDoc(doc(db, "devices", deviceId));
+      if (devSnap.exists()) {
+        devData = devSnap.data();
+      }
+    } catch (e) {
+      console.warn("Failed to read device doc:", deviceId, e);
+    }
+  }
+
+  try {
+    const stSnap = await getDoc(doc(db, "devices", deviceId, "status", "current"));
+    if (stSnap.exists()) {
+      statusData = stSnap.data();
+    }
+  } catch {}
+
+  try {
+    const liveSnap = await getDoc(doc(db, "devices", deviceId, "live", "latest"));
+    if (liveSnap.exists()) {
+      liveData = liveSnap.data();
+    }
+  } catch {}
+
+  const rawStatus = String(
+    devData.status || statusData.status || "offline"
+  ).toLowerCase();
+  const status: "online" | "offline" = rawStatus === "online" ? "online" : "offline";
+  const rawName = typeof devData.name === "string" ? devData.name.trim() : "";
+
+  return {
+    id: deviceId,
+    name: rawName || undefined,
+    status,
+    battery: (liveData.battery ?? statusData.battery ?? devData.battery) as number | undefined,
+    firmwareVersion: devData.firmwareVersion as string | undefined,
+    owner: (devData.owner as string | undefined) ?? ownerMeta?.owner,
+    ownerName: ownerMeta?.ownerName,
+    ownerEmail: ownerMeta?.ownerEmail,
+    lastSeen: (
+      statusData.lastOnlineAt ||
+      statusData.updatedAt ||
+      liveData.updatedAt ||
+      devData.lastSeen ||
+      devData.updatedAt
+    ) as TimestampValue,
+    live: {
+      temperature: liveData.temperature as number | undefined,
+      moisture: liveData.moisture as number | undefined,
+      ph: liveData.ph as number | undefined,
+      ec: liveData.ec as number | undefined,
+      n: liveData.n as number | undefined,
+      p: liveData.p as number | undefined,
+      k: liveData.k as number | undefined,
+      battery: (liveData.battery ?? statusData.battery) as number | undefined,
+      latitude: liveData.latitude as number | undefined,
+      longitude: liveData.longitude as number | undefined,
+      updatedAt: liveData.updatedAt as TimestampValue,
+    },
+  };
+}
+
 export async function fetchUserDevices(user: User): Promise<{
+  admin: AdminProfile | null;
   customerId: string | null;
   customer: CustomerProfile | null;
+  customers: CustomerProfile[];
   devices: UserDeviceSummary[];
 }> {
-  const { customerId, customer, deviceIds } = await resolveOwnedDeviceIds(user);
+  const [admin, customerMatch] = await Promise.all([
+    findAdminForUser(user),
+    findCustomerForUser(user).catch(() => null),
+  ]);
 
-  const devices = await Promise.all(
-    deviceIds.map(async (deviceId): Promise<UserDeviceSummary> => {
-      let devData: Record<string, unknown> = {};
-      let statusData: Record<string, unknown> = {};
-      let liveData: Record<string, unknown> = {};
+  if (admin) {
+    const [devicesSnap, customersResult] = await Promise.all([
+      getDocs(collection(db, "devices")),
+      getDocs(collection(db, "customers")).catch((err) => {
+        console.warn("Could not list customers:", err);
+        return null;
+      }),
+    ]);
 
-      try {
-        const devSnap = await getDoc(doc(db, "devices", deviceId));
-        if (devSnap.exists()) {
-          devData = devSnap.data();
+    const customers: CustomerProfile[] = customersResult
+      ? customersResult.docs
+          .map((d) => ({ id: d.id, ...d.data() } as CustomerProfile))
+          .sort((a, b) =>
+            getCustomerDisplayName(a, a.email).localeCompare(
+              getCustomerDisplayName(b, b.email)
+            )
+          )
+      : [];
+
+    const customersByKey = new Map<string, CustomerProfile>();
+    const customersByDeviceId = new Map<string, CustomerProfile>();
+
+    for (const c of customers) {
+      customersByKey.set(c.id, c);
+      if (c.uid) customersByKey.set(c.uid, c);
+      for (const devId of extractDeviceIds(c.devices)) {
+        if (!customersByDeviceId.has(devId)) {
+          customersByDeviceId.set(devId, c);
         }
-      } catch (e) {
-        console.warn("Failed to read device doc:", deviceId, e);
       }
+    }
 
-      try {
-        const stSnap = await getDoc(doc(db, "devices", deviceId, "status", "current"));
-        if (stSnap.exists()) {
-          statusData = stSnap.data();
-        }
-      } catch {}
+    const deviceDocsMap = new Map<string, Record<string, unknown>>();
+    const allDeviceIds = new Set<string>();
 
-      try {
-        const liveSnap = await getDoc(doc(db, "devices", deviceId, "live", "latest"));
-        if (liveSnap.exists()) {
-          liveData = liveSnap.data();
-        }
-      } catch {}
+    for (const d of devicesSnap.docs) {
+      allDeviceIds.add(d.id);
+      deviceDocsMap.set(d.id, d.data());
+    }
+    for (const devId of customersByDeviceId.keys()) {
+      allDeviceIds.add(devId);
+    }
 
-      const rawStatus = String(
-        devData.status || statusData.status || "offline"
-      ).toLowerCase();
-      const status: "online" | "offline" = rawStatus === "online" ? "online" : "offline";
+    const sortedIds = Array.from(allDeviceIds).sort((a, b) => a.localeCompare(b));
+    const devices = await Promise.all(
+      sortedIds.map((deviceId) => {
+        const preloaded = deviceDocsMap.get(deviceId);
+        const ownerKey =
+          typeof preloaded?.owner === "string" ? preloaded.owner.trim() : "";
+        const matchedCustomer =
+          (ownerKey ? customersByKey.get(ownerKey) : undefined) ??
+          customersByDeviceId.get(deviceId);
+        const ownerMeta = matchedCustomer
+          ? {
+              owner: ownerKey || matchedCustomer.id,
+              ownerName: getCustomerDisplayName(matchedCustomer, matchedCustomer.email),
+              ownerEmail: matchedCustomer.email,
+            }
+          : ownerKey
+            ? { owner: ownerKey }
+            : undefined;
 
-      return {
-        id: deviceId,
-        status,
-        battery: (liveData.battery ?? statusData.battery ?? devData.battery) as number | undefined,
-        firmwareVersion: devData.firmwareVersion as string | undefined,
-        owner: (devData.owner as string | undefined) ?? customerId ?? undefined,
-        lastSeen: (
-          statusData.lastOnlineAt ||
-          statusData.updatedAt ||
-          liveData.updatedAt ||
-          devData.lastSeen ||
-          devData.updatedAt
-        ) as TimestampValue,
-        live: {
-          temperature: liveData.temperature as number | undefined,
-          moisture: liveData.moisture as number | undefined,
-          ph: liveData.ph as number | undefined,
-          ec: liveData.ec as number | undefined,
-          n: liveData.n as number | undefined,
-          p: liveData.p as number | undefined,
-          k: liveData.k as number | undefined,
-          battery: (liveData.battery ?? statusData.battery) as number | undefined,
-          latitude: liveData.latitude as number | undefined,
-          longitude: liveData.longitude as number | undefined,
-          updatedAt: liveData.updatedAt as TimestampValue,
-        },
-      };
-    })
+        return fetchSingleDeviceSummary(deviceId, preloaded, ownerMeta);
+      })
+    );
+
+    return {
+      admin,
+      customerId: customerMatch?.customerId ?? null,
+      customer: customerMatch?.customer ?? null,
+      customers,
+      devices,
+    };
+  }
+
+  const { customerId, customer, deviceIds } = await resolveOwnedDeviceIds(
+    user,
+    customerMatch
   );
 
-  return { customerId, customer, devices };
+  const devices = await Promise.all(
+    deviceIds.map((deviceId) =>
+      fetchSingleDeviceSummary(deviceId, undefined, {
+        owner: customerId ?? undefined,
+      })
+    )
+  );
+
+  return {
+    admin: null,
+    customerId,
+    customer,
+    customers: [],
+    devices,
+  };
 }
 
 export async function verifyDeviceOwnership(
   user: User,
   deviceId: string
 ): Promise<boolean> {
+  if (await findAdminForUser(user)) return true;
+
   const { customerId, deviceIds } = await resolveOwnedDeviceIds(user);
   if (deviceIds.includes(deviceId)) return true;
 

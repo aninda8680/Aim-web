@@ -9,10 +9,12 @@ import { useAuth } from "@/context/AuthContext";
 import { usePreferences } from "@/context/PreferencesContext";
 import { portalCopy } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { Badge } from "@/components/ui/Badge";
 import { BatteryBar, Button, StatusDot } from "@/components/ui/Primitives";
 
 export default function AccountPage() {
-  const { user, customer, customerId, displayName, devices } = useAuth();
+  const { user, admin, isAdmin, customer, customerId, customers, waitlist, displayName, devices } =
+    useAuth();
   const { locale } = usePreferences();
   const copy = portalCopy[locale];
   const t = copy.account;
@@ -56,7 +58,7 @@ export default function AccountPage() {
       <div className="page-heading">
         <div>
           <h1 className="page-title">{t.title}</h1>
-          <p className="page-subtitle">{t.subtitle}</p>
+          <p className="page-subtitle">{isAdmin ? t.adminSubtitle : t.subtitle}</p>
         </div>
       </div>
 
@@ -84,15 +86,21 @@ export default function AccountPage() {
           </div>
           <div className="account-profile-field">
             <dt className="text-xs font-semibold text-[var(--text-secondary)]">
-              {t.statusLabel}
+              {isAdmin ? t.roleLabel : t.statusLabel}
             </dt>
             <dd className="mt-1.5">
-              <StatusDot
-                status={
-                  customer?.status?.toLowerCase() === "inactive" ? "offline" : "online"
-                }
-                labels={statusLabels}
-              />
+              {isAdmin ? (
+                <Badge variant="online" className="uppercase">
+                  {admin?.role || copy.shell.adminRoleFallback}
+                </Badge>
+              ) : (
+                <StatusDot
+                  status={
+                    customer?.status?.toLowerCase() === "inactive" ? "offline" : "online"
+                  }
+                  labels={statusLabels}
+                />
+              )}
             </dd>
           </div>
         </dl>
@@ -113,36 +121,94 @@ export default function AccountPage() {
         </div>
       </section>
 
-      {/* Assigned Devices */}
-      <section className="panel">
-        <div className="panel-header">
-          <h2 className="panel-title">
-            {t.devicesTitle} <span className="mono muted">({devices.length})</span>
-          </h2>
-        </div>
-        {devices.length === 0 ? (
-          <div className="p-5 text-sm text-[var(--text-secondary)]">{t.noDevices}</div>
-        ) : (
-          <ul className="divide-y divide-[var(--border-subtle)]">
-            {devices.map((d) => (
-              <li key={d.id}>
-                <Link
-                  href={`/dashboard/devices/${encodeURIComponent(d.id)}`}
-                  className="flex min-h-14 items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[var(--bg-subtle)]"
-                >
-                  <span className="mono font-semibold text-[var(--brand-secondary)]">
-                    {d.id}
-                  </span>
-                  <span className="flex items-center gap-4">
-                    <StatusDot status={d.status} labels={statusLabels} />
-                    <BatteryBar value={d.battery} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {/* Assigned Devices / Managed Fleet */}
+      {isAdmin ? (
+        <section className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">{t.managedFleetTitle}</h2>
+          </div>
+          <div className="grid gap-3 p-4 sm:grid-cols-3">
+            <Link
+              href="/dashboard/customers"
+              className="account-profile-field flex items-center justify-between transition-colors hover:border-[var(--border-strong)]"
+            >
+              <div>
+                <div className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {t.managedCustomersLabel}
+                </div>
+                <div className="mt-1 text-2xl font-semibold tabular text-[var(--text-primary)]">
+                  {customers.length}
+                </div>
+              </div>
+              <span className="text-xs font-semibold text-[var(--brand-secondary)]">
+                {t.viewCustomers}
+              </span>
+            </Link>
+            <Link
+              href="/dashboard/devices"
+              className="account-profile-field flex items-center justify-between transition-colors hover:border-[var(--border-strong)]"
+            >
+              <div>
+                <div className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {t.managedDevicesLabel}
+                </div>
+                <div className="mt-1 text-2xl font-semibold tabular text-[var(--text-primary)]">
+                  {devices.length}
+                </div>
+              </div>
+              <span className="text-xs font-semibold text-[var(--brand-secondary)]">
+                {t.viewDevices}
+              </span>
+            </Link>
+            <Link
+              href="/dashboard/waitlist"
+              className="account-profile-field flex items-center justify-between transition-colors hover:border-[var(--border-strong)]"
+            >
+              <div>
+                <div className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {t.managedWaitlistLabel}
+                </div>
+                <div className="mt-1 text-2xl font-semibold tabular text-[var(--text-primary)]">
+                  {waitlist.length}
+                </div>
+              </div>
+              <span className="text-xs font-semibold text-[var(--brand-secondary)]">
+                {t.viewWaitlist}
+              </span>
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">
+              {t.devicesTitle} <span className="mono muted">({devices.length})</span>
+            </h2>
+          </div>
+          {devices.length === 0 ? (
+            <div className="p-5 text-sm text-[var(--text-secondary)]">{t.noDevices}</div>
+          ) : (
+            <ul className="divide-y divide-[var(--border-subtle)]">
+              {devices.map((d) => (
+                <li key={d.id}>
+                  <Link
+                    href={`/dashboard/devices/${encodeURIComponent(d.id)}`}
+                    className="flex min-h-14 items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[var(--bg-subtle)]"
+                  >
+                    <span className="mono font-semibold text-[var(--brand-secondary)]">
+                      {d.id}
+                    </span>
+                    <span className="flex items-center gap-4">
+                      <StatusDot status={d.status} labels={statusLabels} />
+                      <BatteryBar value={d.battery} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* Security */}
       <section className="panel p-5">

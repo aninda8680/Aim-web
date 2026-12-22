@@ -17,6 +17,7 @@ const ALL_OBSERVED_SECTIONS = [
   "specifications",
   "saaya-platform",
   "workflow",
+  "waitlist",
   "support",
 ];
 

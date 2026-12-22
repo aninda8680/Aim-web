@@ -13,6 +13,7 @@ import {
 } from "motion/react";
 import { useEffect, useRef } from "react";
 import { landingCopy } from "@/lib/i18n";
+import { waitlistCopy } from "@/lib/i18n/waitlist";
 import { usePreferences } from "@/context/PreferencesContext";
 import { EASE_OUT_EXPO } from "@/components/motion/MotionPrimitives";
 
@@ -20,6 +21,7 @@ export function LaunchHero() {
   const { locale, hydrated } = usePreferences();
   const copy = landingCopy[locale];
   const t = copy.hero;
+  const waitlist = waitlistCopy[locale];
 
   const motionPreference = useReducedMotion();
   const reduced = hydrated && Boolean(motionPreference);
@@ -180,7 +182,7 @@ export function LaunchHero() {
               animate={{ opacity: 1, y: 0 }}
               transition={reduced ? noMotion : { duration: 0.6, delay: 0.32, ease: EASE_OUT_EXPO }}
             >
-              {t.description}
+              {t.description} {waitlist.launchStatus}
             </motion.p>
 
             <motion.div
@@ -189,9 +191,9 @@ export function LaunchHero() {
               animate={{ opacity: 1, y: 0 }}
               transition={reduced ? noMotion : { duration: 0.56, delay: 0.4, ease: EASE_OUT_EXPO }}
             >
-              <a href="#aim-hardware" className="launch-button launch-button-primary">
-                <span>{t.exploreAim}</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
+              <a href="#waitlist" className="launch-button launch-button-primary">
+                <span>{waitlist.join}</span>
+                <ArrowDownRight size={16} aria-hidden="true" />
               </a>
               <a href="#saaya-platform" className="launch-button launch-button-ghost">
                 <span>{t.viewSaaya}</span>

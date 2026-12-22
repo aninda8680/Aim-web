@@ -66,6 +66,8 @@ export interface PortalCopy {
     workspace: string;
     overview: string;
     devices: string;
+    customers: string;
+    waitlist: string;
     account: string;
     signOut: string;
     openMenu: string;
@@ -75,13 +77,16 @@ export interface PortalCopy {
     mainNavLabel: string;
     breadcrumbLabel: string;
     accountMenuLabel: string;
+    adminRoleFallback: string;
     inactiveTitle: string;
     inactiveBody: (email: string) => string;
   };
   overview: {
     eyebrow: string;
+    adminEyebrow: string;
     title: string;
     subtitle: string;
+    adminSubtitle: string;
     refreshData: string;
     healthSectionEyebrow: string;
     healthSectionTitle: string;
@@ -93,18 +98,21 @@ export interface PortalCopy {
     statusCheckingDetail: string;
     statusNoDevices: string;
     statusNoDevicesDetail: string;
+    adminStatusNoDevicesDetail: string;
     statusAttention: (n: number) => string;
     statusAllOnline: string;
+    adminStatusAllOnline: string;
     statusSummaryCounts: (online: number, offline: number, lowBatt: number) => string;
     viewAllDevices: string;
     inspectAttention: string;
     metrics: {
-      total: { label: string; note: string };
+      total: { label: string; note: string; adminNote: (customersCount: number) => string };
       online: { label: string; note: string };
       offline: { label: string; note: string };
       lowBattery: { label: string; note: string };
     };
     devicesEyebrow: string;
+    adminDevicesEyebrow: string;
     devicesTitle: string;
     devicesSubtitle: string;
     showingCount: (shown: number, total: number) => string;
@@ -113,17 +121,36 @@ export interface PortalCopy {
     emptyTitle: string;
     emptyCustomerDesc: string;
     emptyNoCustomerDesc: string;
+    emptyAdminDesc: string;
     updatedPrefix: string;
+    unassignedCustomer: string;
+    customersEyebrow: string;
+    customersTitle: string;
+    customersSubtitle: (count: number) => string;
+    viewAllCustomers: string;
+    devicesCountLabel: (n: number) => string;
+    waitlistEyebrow: string;
+    waitlistTitle: string;
+    waitlistSubtitle: (count: number) => string;
+    viewAllWaitlist: string;
+    waitlistEmptyTitle: string;
+    waitlistEmptyDesc: string;
+    waitlistErrorDesc: string;
+    unnamedSignup: string;
   };
   devices: {
     title: string;
+    adminTitle: string;
     subtitle: string;
+    adminSubtitle: string;
     searchPlaceholder: string;
+    adminSearchPlaceholder: string;
     searchLabel: string;
     filterLabel: string;
     filters: { all: string; online: string; offline: string };
     columns: {
       id: string;
+      owner: string;
       status: string;
       battery: string;
       telemetry: string;
@@ -133,19 +160,73 @@ export interface PortalCopy {
     sortBy: (col: string) => string;
     telemetryUpdated: string;
     lastHeartbeat: string;
+    unassigned: string;
     noDevicesTitle: string;
     noDevicesDesc: string;
+    adminNoDevicesDesc: string;
     noMatchesTitle: string;
     noMatchesDesc: string;
     clearFilters: string;
     loadErrorTitle: string;
     loadErrorDesc: string;
   };
+  customers: {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    searchLabel: string;
+    filterLabel: string;
+    filters: { all: string; assigned: string; unassigned: string };
+    columns: {
+      name: string;
+      email: string;
+      devices: string;
+      status: string;
+      joined: string;
+    };
+    activeStatus: string;
+    inactiveStatus: string;
+    noDevicesAssigned: string;
+    noCustomersTitle: string;
+    noCustomersDesc: string;
+    noMatchesTitle: string;
+    noMatchesDesc: string;
+    clearFilters: string;
+    accessDeniedTitle: string;
+    accessDeniedBody: string;
+    backToDashboard: string;
+    devicesCount: (n: number) => string;
+  };
+  waitlist: {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    searchLabel: string;
+    exportCsv: string;
+    columns: {
+      name: string;
+      email: string;
+      joined: string;
+    };
+    unnamed: string;
+    noEntriesTitle: string;
+    noEntriesDesc: string;
+    noMatchesTitle: string;
+    noMatchesDesc: string;
+    clearFilters: string;
+    loadErrorTitle: string;
+    loadErrorDesc: string;
+    accessDeniedTitle: string;
+    accessDeniedBody: string;
+    backToDashboard: string;
+    totalCount: (n: number) => string;
+  };
   detail: {
     backToDevices: string;
     accessDeniedTitle: string;
     accessDeniedBody: (id: string) => string;
     backToDashboard: string;
+    assignedCustomer: string;
     lastSeen: string;
     openMap: string;
     exportCsv: string;
@@ -239,15 +320,24 @@ export interface PortalCopy {
   account: {
     title: string;
     subtitle: string;
+    adminSubtitle: string;
     profileTitle: string;
     nameLabel: string;
     emailLabel: string;
     statusLabel: string;
+    roleLabel: string;
     preferencesTitle: string;
     preferencesSubtitle: string;
     themeLabel: string;
     languageLabel: string;
     devicesTitle: string;
+    managedFleetTitle: string;
+    managedCustomersLabel: string;
+    managedDevicesLabel: string;
+    managedWaitlistLabel: string;
+    viewCustomers: string;
+    viewDevices: string;
+    viewWaitlist: string;
     noDevices: string;
     securityTitle: string;
     securityDesc: (email: string) => string;
@@ -331,6 +421,8 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       workspace: "SAAYA WORKSPACE",
       overview: "Overview",
       devices: "My Devices",
+      customers: "Customers",
+      waitlist: "Waitlist",
       account: "Account",
       signOut: "Sign out",
       openMenu: "Open navigation menu",
@@ -340,14 +432,17 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       mainNavLabel: "Main navigation",
       breadcrumbLabel: "Breadcrumb",
       accountMenuLabel: "Open account settings",
+      adminRoleFallback: "Admin",
       inactiveTitle: "Account Inactive",
       inactiveBody: (email) =>
         `Your customer account (${email}) is currently marked as inactive. Please contact Harit Vikas support to restore access.`,
     },
     overview: {
       eyebrow: "SAAYA / OVERVIEW",
+      adminEyebrow: "SAAYA / ADMIN OVERVIEW",
       title: "Field overview",
       subtitle: "Operational health and latest readings from your assigned AIM devices.",
+      adminSubtitle: "Operational health and latest readings across all fleet AIM devices and customers.",
       refreshData: "Refresh data",
       healthSectionEyebrow: "NETWORK HEALTH",
       healthSectionTitle: "At a glance",
@@ -359,19 +454,26 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       statusCheckingDetail: "Loading the latest readings from your assigned AIM devices.",
       statusNoDevices: "No sensors assigned yet",
       statusNoDevicesDetail: "Contact Harit Vikas support to link AIM devices to your account.",
+      adminStatusNoDevicesDetail: "No AIM devices were found in the database.",
       statusAttention: (n) => `${n} ${n === 1 ? "device needs" : "devices need"} attention`,
       statusAllOnline: "All assigned devices are online",
+      adminStatusAllOnline: "All fleet devices are online",
       statusSummaryCounts: (online, offline, lowBatt) =>
         `${online} online · ${offline} offline · ${lowBatt} low battery`,
       viewAllDevices: "View all devices",
       inspectAttention: "Inspect devices",
       metrics: {
-        total: { label: "Total devices", note: "Assigned to your account" },
+        total: {
+          label: "Total devices",
+          note: "Assigned to your account",
+          adminNote: (customersCount) => `Across ${customersCount} customers`,
+        },
         online: { label: "Online now", note: "Currently connected" },
         offline: { label: "Offline", note: "Check power or signal" },
         lowBattery: { label: "Low battery", note: "Below 20% charge" },
       },
       devicesEyebrow: "YOUR SENSORS",
+      adminDevicesEyebrow: "ALL SENSORS",
       devicesTitle: "Device activity",
       devicesSubtitle: "Prioritizing offline and low-battery probes first",
       showingCount: (shown, total) => `Showing ${shown} of ${total} devices`,
@@ -380,17 +482,36 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       emptyTitle: "No devices assigned yet",
       emptyCustomerDesc: "Contact Harit Vikas support to assign an AIM device to your account.",
       emptyNoCustomerDesc: "No matching customer profile was found. Contact Harit Vikas support.",
+      emptyAdminDesc: "No AIM devices exist in Firestore yet.",
       updatedPrefix: "Updated",
+      unassignedCustomer: "Unassigned",
+      customersEyebrow: "CUSTOMER ACCOUNTS",
+      customersTitle: "Customers",
+      customersSubtitle: (count) => `${count} registered customer records`,
+      viewAllCustomers: "View all customers",
+      devicesCountLabel: (n) => `${n} ${n === 1 ? "device" : "devices"}`,
+      waitlistEyebrow: "LAUNCH INTEREST",
+      waitlistTitle: "Waitlist signups",
+      waitlistSubtitle: (count) => `${count} launch ${count === 1 ? "signup" : "signups"}`,
+      viewAllWaitlist: "View waitlist",
+      waitlistEmptyTitle: "No waitlist signups yet",
+      waitlistEmptyDesc: "New signups from the AIM landing page will appear here.",
+      waitlistErrorDesc: "Could not load waitlist entries right now.",
+      unnamedSignup: "Unnamed",
     },
     devices: {
       title: "My Devices",
+      adminTitle: "All Devices",
       subtitle: "AIM probes assigned to your account",
+      adminSubtitle: "All AIM probes across customer accounts",
       searchPlaceholder: "Search device ID",
+      adminSearchPlaceholder: "Search device ID or customer",
       searchLabel: "Search device ID",
       filterLabel: "Filter devices by status",
       filters: { all: "All", online: "Online", offline: "Offline" },
       columns: {
         id: "Device ID",
+        owner: "Customer",
         status: "Status",
         battery: "Battery",
         telemetry: "Temp / Moisture",
@@ -400,13 +521,66 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       sortBy: (col) => `Sort by ${col}`,
       telemetryUpdated: "Telemetry",
       lastHeartbeat: "Heartbeat",
+      unassigned: "Unassigned",
       noDevicesTitle: "No devices assigned yet",
       noDevicesDesc: "Contact Harit Vikas support to assign a device.",
+      adminNoDevicesDesc: "No devices were found in the database.",
       noMatchesTitle: "No matching devices",
       noMatchesDesc: "Try clearing your search or switching the status filter.",
       clearFilters: "Clear filters",
       loadErrorTitle: "Could not load devices",
       loadErrorDesc: "Check your connection and try again.",
+    },
+    customers: {
+      title: "Customers",
+      subtitle: "Customer profiles and assigned AIM devices",
+      searchPlaceholder: "Search customer, email, or device ID",
+      searchLabel: "Search customers",
+      filterLabel: "Filter customers by device assignment",
+      filters: { all: "All", assigned: "With devices", unassigned: "No devices" },
+      columns: {
+        name: "Customer",
+        email: "Email",
+        devices: "Assigned devices",
+        status: "Status",
+        joined: "Joined",
+      },
+      activeStatus: "Active",
+      inactiveStatus: "Inactive",
+      noDevicesAssigned: "None",
+      noCustomersTitle: "No customers found",
+      noCustomersDesc: "No customer records exist in Firestore yet.",
+      noMatchesTitle: "No matching customers",
+      noMatchesDesc: "Try clearing your search or switching the filter.",
+      clearFilters: "Clear filters",
+      accessDeniedTitle: "Admin Access Required",
+      accessDeniedBody: "Only administrator accounts can view the customer directory.",
+      backToDashboard: "Back to Overview",
+      devicesCount: (n) => `${n} ${n === 1 ? "device" : "devices"}`,
+    },
+    waitlist: {
+      title: "Waitlist",
+      subtitle: "Launch signups submitted on the AIM landing page",
+      searchPlaceholder: "Search name or email",
+      searchLabel: "Search waitlist",
+      exportCsv: "Export CSV",
+      columns: {
+        name: "Name",
+        email: "Email",
+        joined: "Joined",
+      },
+      unnamed: "—",
+      noEntriesTitle: "No waitlist signups yet",
+      noEntriesDesc: "People who join from the AIM landing page will appear here.",
+      noMatchesTitle: "No matching signups",
+      noMatchesDesc: "Try clearing your search query.",
+      clearFilters: "Clear search",
+      loadErrorTitle: "Could not load waitlist",
+      loadErrorDesc: "Check your server credentials and try again.",
+      accessDeniedTitle: "Admin Access Required",
+      accessDeniedBody: "Only administrator accounts can view waitlist signups.",
+      backToDashboard: "Back to Overview",
+      totalCount: (n) => `${n} ${n === 1 ? "signup" : "signups"}`,
     },
     detail: {
       backToDevices: "Back to My Devices",
@@ -414,6 +588,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       accessDeniedBody: (id) =>
         `Device ${id} is not assigned to your account. You can only view devices registered under your profile.`,
       backToDashboard: "Back to Overview",
+      assignedCustomer: "Customer",
       lastSeen: "Last heartbeat",
       openMap: "Open in Maps",
       exportCsv: "Export CSV",
@@ -507,15 +682,24 @@ export const portalCopy: Record<Locale, PortalCopy> = {
     account: {
       title: "Account",
       subtitle: "Profile, preferences, and assigned AIM devices",
+      adminSubtitle: "Administrator profile, preferences, and fleet access",
       profileTitle: "Profile",
       nameLabel: "Name",
       emailLabel: "Email",
       statusLabel: "Account status",
+      roleLabel: "Role",
       preferencesTitle: "Preferences",
       preferencesSubtitle: "Saved across SAAYA and the AIM landing page",
       themeLabel: "Appearance",
       languageLabel: "Language",
       devicesTitle: "Assigned devices",
+      managedFleetTitle: "Managed fleet access",
+      managedCustomersLabel: "Customers",
+      managedDevicesLabel: "Devices",
+      managedWaitlistLabel: "Waitlist",
+      viewCustomers: "View customers",
+      viewDevices: "View devices",
+      viewWaitlist: "View waitlist",
       noDevices: "No devices assigned yet.",
       securityTitle: "Security",
       securityDesc: (email) => `Send a password reset link to ${email}.`,
@@ -597,6 +781,8 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       workspace: "SAAYA ওয়ার্কস্পেস",
       overview: "ওভারভিউ",
       devices: "আমার ডিভাইস",
+      customers: "গ্রাহকবৃন্দ",
+      waitlist: "অপেক্ষমাণ তালিকা",
       account: "অ্যাকাউন্ট",
       signOut: "সাইন আউট",
       openMenu: "নেভিগেশন মেনু খুলুন",
@@ -606,14 +792,17 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       mainNavLabel: "প্রধান নেভিগেশন",
       breadcrumbLabel: "ব্রেডক্রাম্ব",
       accountMenuLabel: "অ্যাকাউন্ট সেটিংস খুলুন",
+      adminRoleFallback: "অ্যাডমিন",
       inactiveTitle: "অ্যাকাউন্ট নিষ্ক্রিয়",
       inactiveBody: (email) =>
         `আপনার গ্রাহক অ্যাকাউন্ট (${email}) বর্তমানে নিষ্ক্রিয় অবস্থায় আছে। অ্যাক্সেস পুনরুদ্ধার করতে হরিৎ বিকাশ সহায়তায় যোগাযোগ করুন।`,
     },
     overview: {
       eyebrow: "SAAYA / ওভারভিউ",
+      adminEyebrow: "SAAYA / অ্যাডমিন ওভারভিউ",
       title: "মাঠের ওভারভিউ",
       subtitle: "আপনার নির্ধারিত AIM ডিভাইসগুলোর অবস্থা ও সাম্প্রতিক রিডিং।",
+      adminSubtitle: "সমস্ত AIM ডিভাইস এবং গ্রাহক অ্যাকাউন্টের অবস্থা ও সাম্প্রতিক রিডিং।",
       refreshData: "তথ্য রিফ্রেশ করুন",
       healthSectionEyebrow: "নেটওয়ার্ক স্বাস্থ্য",
       healthSectionTitle: "এক নজরে",
@@ -625,19 +814,26 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       statusCheckingDetail: "আপনার AIM ডিভাইস থেকে সাম্প্রতিক রিডিং লোড হচ্ছে।",
       statusNoDevices: "এখনো কোনো সেন্সর যুক্ত নেই",
       statusNoDevicesDetail: "অ্যাকাউন্টে AIM ডিভাইস যুক্ত করতে হরিৎ বিকাশ সহায়তায় যোগাযোগ করুন।",
+      adminStatusNoDevicesDetail: "ডেটাবেসে কোনো AIM ডিভাইস পাওয়া যায়নি।",
       statusAttention: (n) => `${n}টি ডিভাইসে নজর দেওয়া প্রয়োজন`,
       statusAllOnline: "সব নির্ধারিত ডিভাইস অনলাইন আছে",
+      adminStatusAllOnline: "সমস্ত ডিভাইস অনলাইন আছে",
       statusSummaryCounts: (online, offline, lowBatt) =>
         `${online} অনলাইন · ${offline} অফলাইন · ${lowBatt} কম ব্যাটারি`,
       viewAllDevices: "সব ডিভাইস দেখুন",
       inspectAttention: "ডিভাইস পরীক্ষা করুন",
       metrics: {
-        total: { label: "মোট ডিভাইস", note: "আপনার অ্যাকাউন্টে যুক্ত" },
+        total: {
+          label: "মোট ডিভাইস",
+          note: "আপনার অ্যাকাউন্টে যুক্ত",
+          adminNote: (customersCount) => `${customersCount} জন গ্রাহক জুড়ে`,
+        },
         online: { label: "এখন অনলাইন", note: "বর্তমানে সংযুক্ত" },
         offline: { label: "অফলাইন", note: "পাওয়ার বা সংযোগ দেখুন" },
         lowBattery: { label: "কম ব্যাটারি", note: "২০%-এর কম চার্জ" },
       },
       devicesEyebrow: "আপনার সেন্সর",
+      adminDevicesEyebrow: "সব সেন্সর",
       devicesTitle: "ডিভাইস কার্যক্রম",
       devicesSubtitle: "অফলাইন ও কম ব্যাটারির প্রোব প্রথমে দেখানো হচ্ছে",
       showingCount: (shown, total) => `${total}টির মধ্যে ${shown}টি ডিভাইস দেখানো হচ্ছে`,
@@ -646,17 +842,36 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       emptyTitle: "এখনো কোনো ডিভাইস যুক্ত নেই",
       emptyCustomerDesc: "অ্যাকাউন্টে AIM ডিভাইস যুক্ত করতে হরিৎ বিকাশ সহায়তায় যোগাযোগ করুন।",
       emptyNoCustomerDesc: "কোনো গ্রাহক প্রোফাইল পাওয়া যায়নি। হরিৎ বিকাশ সহায়তায় যোগাযোগ করুন।",
+      emptyAdminDesc: "Firestore-এ এখনো কোনো AIM ডিভাইস নেই।",
       updatedPrefix: "আপডেট",
+      unassignedCustomer: "নির্ধারিত নয়",
+      customersEyebrow: "গ্রাহক অ্যাকাউন্ট",
+      customersTitle: "গ্রাহকবৃন্দ",
+      customersSubtitle: (count) => `${count}টি নিবন্ধিত গ্রাহক রেকর্ড`,
+      viewAllCustomers: "সব গ্রাহক দেখুন",
+      devicesCountLabel: (n) => `${n}টি ডিভাইস`,
+      waitlistEyebrow: "লঞ্চ আগ্রহ",
+      waitlistTitle: "অপেক্ষমাণ তালিকা",
+      waitlistSubtitle: (count) => `${count}টি লঞ্চ সাইনআপ`,
+      viewAllWaitlist: "তালিকা দেখুন",
+      waitlistEmptyTitle: "এখনো কোনো অপেক্ষমাণ সাইনআপ নেই",
+      waitlistEmptyDesc: "AIM মূল পৃষ্ঠা থেকে নতুন সাইনআপ এখানে দেখা যাবে।",
+      waitlistErrorDesc: "এই মুহূর্তে অপেক্ষমাণ তালিকা লোড করা যায়নি।",
+      unnamedSignup: "নামহীন",
     },
     devices: {
       title: "আমার ডিভাইস",
+      adminTitle: "সব ডিভাইস",
       subtitle: "আপনার অ্যাকাউন্টে যুক্ত AIM প্রোবসমূহ",
+      adminSubtitle: "সব গ্রাহক অ্যাকাউন্টের AIM প্রোবসমূহ",
       searchPlaceholder: "ডিভাইস ID খুঁজুন",
+      adminSearchPlaceholder: "ডিভাইস ID বা গ্রাহক খুঁজুন",
       searchLabel: "ডিভাইস ID খুঁজুন",
       filterLabel: "অবস্থা অনুযায়ী ফিল্টার করুন",
       filters: { all: "সব", online: "অনলাইন", offline: "অফলাইন" },
       columns: {
         id: "ডিভাইস ID",
+        owner: "গ্রাহক",
         status: "অবস্থা",
         battery: "ব্যাটারি",
         telemetry: "তাপমাত্রা / আর্দ্রতা",
@@ -666,13 +881,66 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       sortBy: (col) => `${col} অনুযায়ী সাজান`,
       telemetryUpdated: "টেলিমেট্রি",
       lastHeartbeat: "হার্টবিট",
+      unassigned: "নির্ধারিত নয়",
       noDevicesTitle: "এখনো কোনো ডিভাইস যুক্ত নেই",
       noDevicesDesc: "ডিভাইস যুক্ত করতে হরিৎ বিকাশ সহায়তায় যোগাযোগ করুন।",
+      adminNoDevicesDesc: "ডেটাবেসে কোনো ডিভাইস পাওয়া যায়নি।",
       noMatchesTitle: "মিলছে এমন কোনো ডিভাইস নেই",
       noMatchesDesc: "অনুসন্ধান মুছে ফেলুন বা অবস্থার ফিল্টার পরিবর্তন করুন।",
       clearFilters: "ফিল্টার মুছুন",
       loadErrorTitle: "ডিভাইস লোড করা যায়নি",
       loadErrorDesc: "সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    },
+    customers: {
+      title: "গ্রাহকবৃন্দ",
+      subtitle: "গ্রাহক প্রোফাইল ও যুক্ত AIM ডিভাইস",
+      searchPlaceholder: "গ্রাহক, ইমেল বা ডিভাইস ID খুঁজুন",
+      searchLabel: "গ্রাহক খুঁজুন",
+      filterLabel: "ডিভাইস সংযুক্তি অনুযায়ী ফিল্টার করুন",
+      filters: { all: "সব", assigned: "ডিভাইসযুক্ত", unassigned: "ডিভাইস নেই" },
+      columns: {
+        name: "গ্রাহক",
+        email: "ইমেল",
+        devices: "যুক্ত ডিভাইস",
+        status: "অবস্থা",
+        joined: "যুক্ত হয়েছেন",
+      },
+      activeStatus: "সক্রিয়",
+      inactiveStatus: "নিষ্ক্রিয়",
+      noDevicesAssigned: "নেই",
+      noCustomersTitle: "কোনো গ্রাহক পাওয়া যায়নি",
+      noCustomersDesc: "Firestore-এ এখনো কোনো গ্রাহক রেকর্ড নেই।",
+      noMatchesTitle: "মিলছে এমন কোনো গ্রাহক নেই",
+      noMatchesDesc: "অনুসন্ধান মুছে ফেলুন বা ফিল্টার পরিবর্তন করুন।",
+      clearFilters: "ফিল্টার মুছুন",
+      accessDeniedTitle: "অ্যাডমিন অ্যাক্সেস প্রয়োজন",
+      accessDeniedBody: "শুধুমাত্র অ্যাডমিন অ্যাকাউন্ট গ্রাহক তালিকা দেখতে পারবেন।",
+      backToDashboard: "ওভারভিউতে ফিরুন",
+      devicesCount: (n) => `${n}টি ডিভাইস`,
+    },
+    waitlist: {
+      title: "অপেক্ষমাণ তালিকা",
+      subtitle: "AIM মূল পৃষ্ঠা থেকে জমা দেওয়া লঞ্চ সাইনআপসমূহ",
+      searchPlaceholder: "নাম বা ইমেল খুঁজুন",
+      searchLabel: "অপেক্ষমাণ তালিকা খুঁজুন",
+      exportCsv: "CSV রপ্তানি",
+      columns: {
+        name: "নাম",
+        email: "ইমেল",
+        joined: "যুক্ত হয়েছেন",
+      },
+      unnamed: "—",
+      noEntriesTitle: "এখনো কোনো সাইনআপ নেই",
+      noEntriesDesc: "AIM মূল পৃষ্ঠা থেকে কেউ যুক্ত হলে এখানে দেখা যাবে।",
+      noMatchesTitle: "মিলছে এমন কোনো সাইনআপ নেই",
+      noMatchesDesc: "অনুসন্ধান মুছে আবার চেষ্টা করুন।",
+      clearFilters: "অনুসন্ধান মুছুন",
+      loadErrorTitle: "অপেক্ষমাণ তালিকা লোড করা যায়নি",
+      loadErrorDesc: "সার্ভার ক্রেডেনশিয়াল পরীক্ষা করে আবার চেষ্টা করুন।",
+      accessDeniedTitle: "অ্যাডমিন অ্যাক্সেস প্রয়োজন",
+      accessDeniedBody: "শুধুমাত্র অ্যাডমিন অ্যাকাউন্ট অপেক্ষমাণ তালিকা দেখতে পারবেন।",
+      backToDashboard: "ওভারভিউতে ফিরুন",
+      totalCount: (n) => `${n}টি সাইনআপ`,
     },
     detail: {
       backToDevices: "আমার ডিভাইসে ফিরুন",
@@ -680,6 +948,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       accessDeniedBody: (id) =>
         `${id} ডিভাইসটি আপনার অ্যাকাউন্টে যুক্ত নয়। আপনি কেবল আপনার প্রোফাইলের ডিভাইস দেখতে পারবেন।`,
       backToDashboard: "ওভারভিউতে ফিরুন",
+      assignedCustomer: "গ্রাহক",
       lastSeen: "সর্বশেষ হার্টবিট",
       openMap: "মানচিত্রে খুলুন",
       exportCsv: "CSV রপ্তানি",
@@ -773,15 +1042,24 @@ export const portalCopy: Record<Locale, PortalCopy> = {
     account: {
       title: "অ্যাকাউন্ট",
       subtitle: "প্রোফাইল, পছন্দসমূহ এবং যুক্ত AIM ডিভাইস",
+      adminSubtitle: "অ্যাডমিন প্রোফাইল, পছন্দসমূহ এবং ফ্লিট অ্যাক্সেস",
       profileTitle: "প্রোফাইল",
       nameLabel: "নাম",
       emailLabel: "ইমেল",
       statusLabel: "অ্যাকাউন্টের অবস্থা",
+      roleLabel: "ভূমিকা",
       preferencesTitle: "পছন্দসমূহ",
       preferencesSubtitle: "SAAYA এবং AIM মূল পৃষ্ঠাজুড়ে সংরক্ষিত থাকে",
       themeLabel: "থিম",
       languageLabel: "ভাষা",
       devicesTitle: "যুক্ত ডিভাইস",
+      managedFleetTitle: "পরিচালিত ফ্লিট অ্যাক্সেস",
+      managedCustomersLabel: "গ্রাহক",
+      managedDevicesLabel: "ডিভাইস",
+      managedWaitlistLabel: "অপেক্ষমাণ তালিকা",
+      viewCustomers: "গ্রাহক দেখুন",
+      viewDevices: "ডিভাইস দেখুন",
+      viewWaitlist: "তালিকা দেখুন",
       noDevices: "এখনো কোনো ডিভাইস যুক্ত নেই।",
       securityTitle: "নিরাপত্তা",
       securityDesc: (email) => `${email} ঠিকানায় পাসওয়ার্ড রিসেট লিংক পাঠান।`,
@@ -863,6 +1141,8 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       workspace: "SAAYA कार्यक्षेत्र",
       overview: "ओवरव्यू",
       devices: "मेरे डिवाइस",
+      customers: "ग्राहक",
+      waitlist: "प्रतीक्षा सूची",
       account: "खाता",
       signOut: "साइन आउट",
       openMenu: "नेविगेशन मेनू खोलें",
@@ -872,14 +1152,17 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       mainNavLabel: "मुख्य नेविगेशन",
       breadcrumbLabel: "ब्रेडक्रम्ब",
       accountMenuLabel: "खाता सेटिंग्स खोलें",
+      adminRoleFallback: "एडमिन",
       inactiveTitle: "खाता निष्क्रिय",
       inactiveBody: (email) =>
         `आपका ग्राहक खाता (${email}) वर्तमान में निष्क्रिय है। पहुँच बहाल करने के लिए कृपया हरित विकास सहायता से संपर्क करें।`,
     },
     overview: {
       eyebrow: "SAAYA / ओवरव्यू",
+      adminEyebrow: "SAAYA / एडमिन ओवरव्यू",
       title: "खेत ओवरव्यू",
       subtitle: "आपके आवंटित AIM डिवाइस की स्थिति और ताज़ा रीडिंग।",
+      adminSubtitle: "सभी AIM डिवाइस और ग्राहक खातों की स्थिति और ताज़ा रीडिंग।",
       refreshData: "डेटा रिफ़्रेश करें",
       healthSectionEyebrow: "नेटवर्क सेहत",
       healthSectionTitle: "एक नज़र में",
@@ -891,19 +1174,26 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       statusCheckingDetail: "आपके AIM डिवाइस से ताज़ा रीडिंग लोड हो रही हैं।",
       statusNoDevices: "अभी कोई सेंसर आवंटित नहीं है",
       statusNoDevicesDetail: "अपने खाते में AIM डिवाइस जोड़ने के लिए हरित विकास सहायता से संपर्क करें।",
+      adminStatusNoDevicesDetail: "डेटाबेस में कोई AIM डिवाइस नहीं मिला।",
       statusAttention: (n) => `${n} डिवाइस पर ध्यान देना आवश्यक है`,
       statusAllOnline: "सभी आवंटित डिवाइस ऑनलाइन हैं",
+      adminStatusAllOnline: "सभी डिवाइस ऑनलाइन हैं",
       statusSummaryCounts: (online, offline, lowBatt) =>
         `${online} ऑनलाइन · ${offline} ऑफ़लाइन · ${lowBatt} कम बैटरी`,
       viewAllDevices: "सभी डिवाइस देखें",
       inspectAttention: "डिवाइस जाँचें",
       metrics: {
-        total: { label: "कुल डिवाइस", note: "आपके खाते से जुड़े" },
+        total: {
+          label: "कुल डिवाइस",
+          note: "आपके खाते से जुड़े",
+          adminNote: (customersCount) => `${customersCount} ग्राहकों में`,
+        },
         online: { label: "अभी ऑनलाइन", note: "वर्तमान में कनेक्टेड" },
         offline: { label: "ऑफ़लाइन", note: "पावर या सिग्नल जाँचें" },
         lowBattery: { label: "कम बैटरी", note: "20% से कम चार्ज" },
       },
       devicesEyebrow: "आपके सेंसर",
+      adminDevicesEyebrow: "सभी सेंसर",
       devicesTitle: "डिवाइस गतिविधि",
       devicesSubtitle: "ऑफ़लाइन और कम बैटरी वाले प्रोब सबसे पहले दिखाए जा रहे हैं",
       showingCount: (shown, total) => `${total} में से ${shown} डिवाइस दिखाए जा रहे हैं`,
@@ -912,17 +1202,36 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       emptyTitle: "अभी कोई डिवाइस आवंटित नहीं है",
       emptyCustomerDesc: "AIM डिवाइस जोड़ने के लिए हरित विकास सहायता से संपर्क करें।",
       emptyNoCustomerDesc: "कोई मिलान करने वाला ग्राहक प्रोफ़ाइल नहीं मिला। हरित विकास सहायता से संपर्क करें।",
+      emptyAdminDesc: "Firestore में अभी कोई AIM डिवाइस नहीं है।",
       updatedPrefix: "अपडेट",
+      unassignedCustomer: "असाइन नहीं",
+      customersEyebrow: "ग्राहक खाते",
+      customersTitle: "ग्राहक",
+      customersSubtitle: (count) => `${count} पंजीकृत ग्राहक रिकॉर्ड`,
+      viewAllCustomers: "सभी ग्राहक देखें",
+      devicesCountLabel: (n) => `${n} डिवाइस`,
+      waitlistEyebrow: "लॉन्च रुचि",
+      waitlistTitle: "प्रतीक्षा सूची साइनअप",
+      waitlistSubtitle: (count) => `${count} लॉन्च साइनअप`,
+      viewAllWaitlist: "पूरी सूची देखें",
+      waitlistEmptyTitle: "अभी कोई प्रतीक्षा सूची साइनअप नहीं",
+      waitlistEmptyDesc: "AIM होमपेज से नए साइनअप यहाँ दिखाई देंगे।",
+      waitlistErrorDesc: "अभी प्रतीक्षा सूची लोड नहीं हो सकी।",
+      unnamedSignup: "बिना नाम",
     },
     devices: {
       title: "मेरे डिवाइस",
+      adminTitle: "सभी डिवाइस",
       subtitle: "आपके खाते से जुड़े AIM प्रोब",
+      adminSubtitle: "सभी ग्राहक खातों के AIM प्रोब",
       searchPlaceholder: "डिवाइस ID खोजें",
+      adminSearchPlaceholder: "डिवाइस ID या ग्राहक खोजें",
       searchLabel: "डिवाइस ID खोजें",
       filterLabel: "स्थिति के अनुसार फ़िल्टर करें",
       filters: { all: "सभी", online: "ऑनलाइन", offline: "ऑफ़लाइन" },
       columns: {
         id: "डिवाइस ID",
+        owner: "ग्राहक",
         status: "स्थिति",
         battery: "बैटरी",
         telemetry: "तापमान / नमी",
@@ -932,13 +1241,66 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       sortBy: (col) => `${col} के अनुसार क्रमबद्ध करें`,
       telemetryUpdated: "टेलीमेट्री",
       lastHeartbeat: "हार्टबीट",
+      unassigned: "असाइन नहीं",
       noDevicesTitle: "अभी कोई डिवाइस आवंटित नहीं है",
       noDevicesDesc: "डिवाइस जोड़ने के लिए हरित विकास सहायता से संपर्क करें।",
+      adminNoDevicesDesc: "डेटाबेस में कोई डिवाइस नहीं मिला।",
       noMatchesTitle: "कोई मिलता-जुलता डिवाइस नहीं",
       noMatchesDesc: "खोज साफ़ करें या स्थिति फ़िल्टर बदलें।",
       clearFilters: "फ़िल्टर साफ़ करें",
       loadErrorTitle: "डिवाइस लोड नहीं हो सके",
       loadErrorDesc: "अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    },
+    customers: {
+      title: "ग्राहक",
+      subtitle: "ग्राहक प्रोफ़ाइल और आवंटित AIM डिवाइस",
+      searchPlaceholder: "ग्राहक, ईमेल या डिवाइस ID खोजें",
+      searchLabel: "ग्राहक खोजें",
+      filterLabel: "डिवाइस आवंटन के अनुसार फ़िल्टर करें",
+      filters: { all: "सभी", assigned: "डिवाइस सहित", unassigned: "कोई डिवाइस नहीं" },
+      columns: {
+        name: "ग्राहक",
+        email: "ईमेल",
+        devices: "आवंटित डिवाइस",
+        status: "स्थिति",
+        joined: "जुड़े",
+      },
+      activeStatus: "सक्रिय",
+      inactiveStatus: "निष्क्रिय",
+      noDevicesAssigned: "कोई नहीं",
+      noCustomersTitle: "कोई ग्राहक नहीं मिला",
+      noCustomersDesc: "Firestore में अभी कोई ग्राहक रिकॉर्ड नहीं है।",
+      noMatchesTitle: "कोई मिलता-जुलता ग्राहक नहीं",
+      noMatchesDesc: "खोज साफ़ करें या फ़िल्टर बदलें।",
+      clearFilters: "फ़िल्टर साफ़ करें",
+      accessDeniedTitle: "एडमिन पहुँच आवश्यक",
+      accessDeniedBody: "केवल एडमिन खाते ही ग्राहक सूची देख सकते हैं।",
+      backToDashboard: "ओवरव्यू पर वापस जाएँ",
+      devicesCount: (n) => `${n} डिवाइस`,
+    },
+    waitlist: {
+      title: "प्रतीक्षा सूची",
+      subtitle: "AIM होमपेज से प्राप्त लॉन्च साइनअप",
+      searchPlaceholder: "नाम या ईमेल खोजें",
+      searchLabel: "प्रतीक्षा सूची खोजें",
+      exportCsv: "CSV एक्सपोर्ट",
+      columns: {
+        name: "नाम",
+        email: "ईमेल",
+        joined: "जुड़े",
+      },
+      unnamed: "—",
+      noEntriesTitle: "अभी कोई साइनअप नहीं है",
+      noEntriesDesc: "AIM होमपेज से जुड़ने वाले उपयोगकर्ता यहाँ दिखाई देंगे।",
+      noMatchesTitle: "कोई मिलता-जुलता साइनअप नहीं",
+      noMatchesDesc: "खोज साफ़ करके पुनः प्रयास करें।",
+      clearFilters: "खोज साफ़ करें",
+      loadErrorTitle: "प्रतीक्षा सूची लोड नहीं हो सकी",
+      loadErrorDesc: "सर्वर क्रेडेंशियल जाँचें और पुनः प्रयास करें।",
+      accessDeniedTitle: "एडमिन पहुँच आवश्यक",
+      accessDeniedBody: "केवल एडमिन खाते ही प्रतीक्षा सूची देख सकते हैं।",
+      backToDashboard: "ओवरव्यू पर वापस जाएँ",
+      totalCount: (n) => `${n} साइनअप`,
     },
     detail: {
       backToDevices: "मेरे डिवाइस पर वापस जाएँ",
@@ -946,6 +1308,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       accessDeniedBody: (id) =>
         `डिवाइस ${id} आपके खाते से जुड़ा नहीं है। आप केवल अपने प्रोफ़ाइल में पंजीकृत डिवाइस देख सकते हैं।`,
       backToDashboard: "ओवरव्यू पर वापस जाएँ",
+      assignedCustomer: "ग्राहक",
       lastSeen: "अंतिम हार्टबीट",
       openMap: "मैप्स में खोलें",
       exportCsv: "CSV एक्सपोर्ट",
@@ -1039,15 +1402,24 @@ export const portalCopy: Record<Locale, PortalCopy> = {
     account: {
       title: "खाता",
       subtitle: "प्रोफ़ाइल, प्राथमिकताएँ और आवंटित AIM डिवाइस",
+      adminSubtitle: "एडमिन प्रोफ़ाइल, प्राथमिकताएँ और फ़्लीट पहुँच",
       profileTitle: "प्रोफ़ाइल",
       nameLabel: "नाम",
       emailLabel: "ईमेल",
       statusLabel: "खाता स्थिति",
+      roleLabel: "भूमिका",
       preferencesTitle: "प्राथमिकताएँ",
       preferencesSubtitle: "SAAYA और AIM होमपेज दोनों में सहेजी जाती हैं",
       themeLabel: "थीम",
       languageLabel: "भाषा",
       devicesTitle: "आवंटित डिवाइस",
+      managedFleetTitle: "प्रबंधित फ़्लीट पहुँच",
+      managedCustomersLabel: "ग्राहक",
+      managedDevicesLabel: "डिवाइस",
+      managedWaitlistLabel: "प्रतीक्षा सूची",
+      viewCustomers: "ग्राहक देखें",
+      viewDevices: "डिवाइस देखें",
+      viewWaitlist: "सूची देखें",
       noDevices: "अभी कोई डिवाइस आवंटित नहीं है।",
       securityTitle: "सुरक्षा",
       securityDesc: (email) => `${email} पर पासवर्ड रीसेट लिंक भेजें।`,

@@ -29,6 +29,7 @@ import {
   ShieldAlert,
   Thermometer,
   Droplets,
+  UserRound,
   Zap,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
@@ -138,7 +139,7 @@ export default function UserDeviceDetailPage() {
   const params = useParams();
   const router = useRouter();
   const id = decodeURIComponent(String(params?.id || ""));
-  const { user, loading: authLoading } = useAuth();
+  const { user, isAdmin, devices, loading: authLoading } = useAuth();
   const { locale } = usePreferences();
   const copy = portalCopy[locale];
   const t = copy.detail;
@@ -486,6 +487,9 @@ export default function UserDeviceDetailPage() {
   };
 
   const latestAge = freshness(live.updatedAt ?? lastOnline, locale);
+  const deviceSummary = devices.find((d) => d.id === id);
+  const ownerDisplay =
+    deviceSummary?.ownerName || deviceSummary?.ownerEmail || deviceSummary?.owner;
   const hasCoordinates = live.latitude !== undefined && live.longitude !== undefined;
   const mapUrl = hasCoordinates
     ? `https://www.google.com/maps?q=${Number(live.latitude)},${Number(live.longitude)}`
@@ -519,6 +523,15 @@ export default function UserDeviceDetailPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-secondary)]">
+            {isAdmin && ownerDisplay && (
+              <span className="inline-flex items-center gap-1.5">
+                <UserRound size={13} aria-hidden="true" />
+                {t.assignedCustomer}:{" "}
+                <strong className="font-semibold text-[var(--text-primary)]">
+                  {ownerDisplay}
+                </strong>
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5">
               <Clock size={13} aria-hidden="true" />
               {t.lastSeen}: {freshness(lastOnline, locale).label}

@@ -6,12 +6,15 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Radio, ChartNoAxesCombined } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { landingCopy } from "@/lib/i18n";
+import { waitlistCopy } from "@/lib/i18n/waitlist";
 import { usePreferences } from "@/context/PreferencesContext";
 import { AimDeviceEyes } from "./AimDeviceEyes";
+import { WaitlistForm } from "./WaitlistForm";
 
 export function LaunchWorkflow() {
   const { locale, hydrated } = usePreferences();
   const t = landingCopy[locale].workflow;
+  const waitlist = waitlistCopy[locale];
   const probeAlt = landingCopy[locale].hero.probeAlt;
   const motionPreference = useReducedMotion();
   const reduced = hydrated && motionPreference;
@@ -65,14 +68,15 @@ export function LaunchWorkflow() {
         </div>
       </section>
 
-      <section className="launch-close" aria-labelledby="closing-title">
+      <section id="waitlist" className="launch-close" aria-labelledby="closing-title">
         <div className="launch-close-copy">
           <span>AIM × SAAYA</span>
-          <h2 id="closing-title">{t.closing.title}</h2>
-          <p>{t.closing.description}</p>
+          <h2 id="closing-title">{waitlist.title}</h2>
+          <p>{waitlist.description}</p>
         </div>
 
         <div className="launch-close-actions">
+          <WaitlistForm />
           <Link
             href="/login"
             onMouseEnter={() => setGazeTarget("cta-top")}

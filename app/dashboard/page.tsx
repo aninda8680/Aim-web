@@ -10,9 +10,11 @@ import {
   CircleCheck,
   CloudOff,
   Droplets,
+  Mail,
   RadioTower,
   RefreshCw,
   Thermometer,
+  Users,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { usePreferences } from "@/context/PreferencesContext";
@@ -20,9 +22,20 @@ import { portalCopy } from "@/lib/i18n";
 import { BatteryBar, Button, EmptyState, StatusDot } from "@/components/ui/Primitives";
 import { DeviceCardSkeleton, MetricSkeleton } from "@/components/ui/Skeleton";
 import { freshness, reading } from "@/lib/presentation";
+import { extractDeviceIds, getCustomerDisplayName } from "@/lib/userDevices";
 
 export default function DashboardOverviewPage() {
-  const { customer, devices, devicesLoading, devicesError, refreshDevices } = useAuth();
+  const {
+    isAdmin,
+    customer,
+    customers,
+    waitlist,
+    waitlistError,
+    devices,
+    devicesLoading,
+    devicesError,
+    refreshDevices,
+  } = useAuth();
   const { locale } = usePreferences();
   const copy = portalCopy[locale];
   const t = copy.overview;
@@ -61,14 +74,18 @@ export default function DashboardOverviewPage() {
         ? t.statusNoDevices
         : needsAttention > 0
           ? t.statusAttention(needsAttention)
-          : t.statusAllOnline;
+          : isAdmin
+            ? t.adminStatusAllOnline
+            : t.statusAllOnline;
 
   const statusDetail = devicesError
     ? t.statusUnavailableDetail
     : devicesLoading
       ? t.statusCheckingDetail
       : devices.length === 0
-        ? t.statusNoDevicesDetail
+        ? isAdmin
+          ? t.adminStatusNoDevicesDetail
+          : t.statusNoDevicesDetail
         : t.statusSummaryCounts(online, offline, lowBattery);
 
   const hasWarning = Boolean(devicesError || needsAttention > 0);
@@ -80,7 +97,7 @@ export default function DashboardOverviewPage() {
       label: t.metrics.total.label,
       value: devices.length,
       icon: RadioTower,
-      note: t.metrics.total.note,
+      note: isAdmin ? t.metrics.total.adminNote(customers.length) : t.metrics.total.note,
       href: "/dashboard/devices?status=all",
       accentClass: "text-[var(--text-primary)]",
       dotColor: "var(--border-strong)",
@@ -118,16 +135,18 @@ export default function DashboardOverviewPage() {
   ];
 
   const visibleDevices = sorted.slice(0, 5);
+  const visibleCustomers = customers.slice(0, 5);
+  const visibleWaitlist = waitlist.slice(0, 5);
 
   return (
     <div className="page-shell space-y-8">
       <div className="page-heading">
         <div>
           <div className="text-[11px] font-bold tracking-[0.15em] text-[var(--brand-secondary)] uppercase">
-            {t.eyebrow}
+            {isAdmin ? t.adminEyebrow : t.eyebrow}
           </div>
           <h1 className="page-title mt-2">{t.title}</h1>
-          <p className="page-subtitle">{t.subtitle}</p>
+          <p className="page-subtitle">{isAdmin ? t.adminSubtitle : t.subtitle}</p>
         </div>
 
         <Button onClick={refresh} disabled={devicesLoading}>
@@ -241,7 +260,7 @@ export default function DashboardOverviewPage() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold tracking-[0.15em] text-[var(--brand-secondary)] uppercase">
-              {t.devicesEyebrow}
+              {isAdmin ? t.adminDevicesEyebrow : t.devicesEyebrow}
             </span>
             <h2 className="mt-1 text-lg font-bold tracking-tight text-[var(--text-primary)]">
               {t.devicesTitle}
@@ -282,13 +301,21 @@ export default function DashboardOverviewPage() {
         ) : devices.length === 0 ? (
           <EmptyState
             title={t.emptyTitle}
-            description={customer ? t.emptyCustomerDesc : t.emptyNoCustomerDesc}
+            description={
+              isAdmin
+                ? t.emptyAdminDesc
+                : customer
+                  ? t.emptyCustomerDesc
+                  : t.emptyNoCustomerDesc
+            }
           />
         ) : (
           <div className="panel overflow-hidden">
             <ul className="divide-y divide-[var(--border-subtle)]">
               {visibleDevices.map((device) => {
                 const age = freshness(device.live?.updatedAt ?? device.lastSeen, locale);
+                const ownerLabel =
+                  device.ownerName || device.ownerEmail || device.owner || t.unassignedCustomer;
                 return (
                   <li key={device.id}>
                     <Link
@@ -303,9 +330,10 @@ export default function DashboardOverviewPage() {
                           <strong className="mono block truncate text-sm font-semibold text-[var(--text-primary)]">
                             {device.id}
                           </strong>
-                          <small className="block text-xs text-[var(--text-secondary)]">
+                          <small className="block truncate text-xs text-[var(--text-secondary)]">
                             {t.updatedPrefix} {age.label}
                             {age.stale ? ` · ${copy.common.stale}` : ""}
+                            {isAdmin ? ` · ${ownerLabel}` : ""}
                           </small>
                         </span>
                       </div>
@@ -343,6 +371,140 @@ export default function DashboardOverviewPage() {
           </div>
         )}
       </section>
+
+      {isAdmin && !devicesLoading && customers.length > 0 && (
+        <section>
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold tracking-[0.15em] text-[var(--brand-secondary)] uppercase">
+                {t.customersEyebrow}
+              </span>
+              <h2 className="mt-1 text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                {t.customersTitle}
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {t.customersSubtitle(customers.length)}
+              </p>
+            </div>
+
+            <Link
+              href="/dashboard/customers"
+              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-[var(--brand-secondary)] hover:underline"
+            >
+              <span>{t.viewAllCustomers}</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="panel overflow-hidden">
+            <ul className="divide-y divide-[var(--border-subtle)]">
+              {visibleCustomers.map((c) => {
+                const name = getCustomerDisplayName(c, c.email);
+                const linkedIds = extractDeviceIds(c.devices);
+                return (
+                  <li
+                    key={c.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                        <Users size={16} aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <strong className="block truncate text-sm font-semibold text-[var(--text-primary)]">
+                          {name}
+                        </strong>
+                        <small className="block truncate text-xs text-[var(--text-secondary)]">
+                          {c.email || c.id}
+                        </small>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {linkedIds.length === 0 ? (
+                        <span className="text-xs text-[var(--text-secondary)]">
+                          {t.devicesCountLabel(0)}
+                        </span>
+                      ) : (
+                        linkedIds.map((devId) => (
+                          <Link
+                            key={devId}
+                            href={`/dashboard/devices/${encodeURIComponent(devId)}`}
+                            className="mono rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-secondary)] hover:border-[var(--border-strong)]"
+                          >
+                            {devId}
+                          </Link>
+                        ))
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {isAdmin && !devicesLoading && (
+        <section>
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold tracking-[0.15em] text-[var(--brand-secondary)] uppercase">
+                {t.waitlistEyebrow}
+              </span>
+              <h2 className="mt-1 text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                {t.waitlistTitle}
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {t.waitlistSubtitle(waitlist.length)}
+              </p>
+            </div>
+
+            <Link
+              href="/dashboard/waitlist"
+              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-[var(--brand-secondary)] hover:underline"
+            >
+              <span>{t.viewAllWaitlist}</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+
+          {waitlistError ? (
+            <EmptyState title={t.waitlistTitle} description={t.waitlistErrorDesc} />
+          ) : visibleWaitlist.length === 0 ? (
+            <EmptyState title={t.waitlistEmptyTitle} description={t.waitlistEmptyDesc} />
+          ) : (
+            <div className="panel overflow-hidden">
+              <ul className="divide-y divide-[var(--border-subtle)]">
+                {visibleWaitlist.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                        <Mail size={16} aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <strong className="block truncate text-sm font-semibold text-[var(--text-primary)]">
+                          {entry.name || t.unnamedSignup}
+                        </strong>
+                        <small className="block truncate text-xs text-[var(--text-secondary)]">
+                          {entry.email}
+                        </small>
+                      </div>
+                    </div>
+
+                    <span className="text-xs text-[var(--text-secondary)]">
+                      {freshness(entry.joinedAt, locale).label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

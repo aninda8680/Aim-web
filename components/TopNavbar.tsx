@@ -28,6 +28,8 @@ export default function TopNavbar({
   const getLabel = (seg: string, idx: number) => {
     if (seg === "dashboard" && idx === 0) return t.overview;
     if (seg === "devices") return t.devices;
+    if (seg === "customers") return t.customers;
+    if (seg === "waitlist") return t.waitlist;
     if (seg === "account") return t.account;
     return decodeURIComponent(seg);
   };

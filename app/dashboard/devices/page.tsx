@@ -19,10 +19,10 @@ import { DeviceCardSkeleton } from "@/components/ui/Skeleton";
 import { freshness, reading, toDate } from "@/lib/presentation";
 
 type Filter = "all" | "online" | "offline";
-type Sort = "id" | "status" | "battery" | "lastSeen";
+type Sort = "id" | "owner" | "status" | "battery" | "lastSeen";
 
 function DevicesContent() {
-  const { devices, devicesLoading, devicesError, refreshDevices } = useAuth();
+  const { isAdmin, devices, devicesLoading, devicesError, refreshDevices } = useAuth();
   const { locale } = usePreferences();
   const copy = portalCopy[locale];
   const t = copy.devices;
@@ -37,7 +37,7 @@ function DevicesContent() {
     rawFilter === "online" || rawFilter === "offline" ? rawFilter : "all";
   const rawSort = searchParams.get("sort");
   const initialSort: Sort =
-    rawSort === "status" || rawSort === "battery" || rawSort === "lastSeen"
+    rawSort === "owner" || rawSort === "status" || rawSort === "battery" || rawSort === "lastSeen"
       ? rawSort
       : "id";
   const initialDesc = searchParams.get("dir") === "desc";
@@ -73,23 +73,36 @@ function DevicesContent() {
   };
 
   const rows = useMemo(
-    () =>
-      devices
-        .filter(
-          (d) =>
-            d.id.toLowerCase().includes(search.trim().toLowerCase()) &&
-            (filter === "all" || d.status === filter)
-        )
+    () => {
+      const q = search.trim().toLowerCase();
+      return devices
+        .filter((d) => {
+          const matchesQuery =
+            d.id.toLowerCase().includes(q) ||
+            (isAdmin &&
+              Boolean(
+                d.ownerName?.toLowerCase().includes(q) ||
+                  d.ownerEmail?.toLowerCase().includes(q) ||
+                  d.owner?.toLowerCase().includes(q)
+              ));
+          return matchesQuery && (filter === "all" || d.status === filter);
+        })
         .sort((a, b) => {
           let n = 0;
           if (sort === "id") n = a.id.localeCompare(b.id);
+          if (sort === "owner") {
+            const ao = a.ownerName || a.ownerEmail || a.owner || "";
+            const bo = b.ownerName || b.ownerEmail || b.owner || "";
+            n = ao.localeCompare(bo);
+          }
           if (sort === "status") n = a.status.localeCompare(b.status);
           if (sort === "battery") n = (a.battery ?? -1) - (b.battery ?? -1);
           if (sort === "lastSeen")
             n = (toDate(a.lastSeen)?.getTime() ?? 0) - (toDate(b.lastSeen)?.getTime() ?? 0);
           return desc ? -n : n;
-        }),
-    [devices, search, filter, sort, desc]
+        });
+    },
+    [devices, isAdmin, search, filter, sort, desc]
   );
 
   const changeSort = (key: Sort) => {
@@ -127,8 +140,8 @@ function DevicesContent() {
     <div className="page-shell space-y-6">
       <div className="page-heading">
         <div>
-          <h1 className="page-title">{t.title}</h1>
-          <p className="page-subtitle">{t.subtitle}</p>
+          <h1 className="page-title">{isAdmin ? t.adminTitle : t.title}</h1>
+          <p className="page-subtitle">{isAdmin ? t.adminSubtitle : t.subtitle}</p>
         </div>
         <Button onClick={() => refreshDevices()} disabled={devicesLoading}>
           <RefreshCw size={16} className={devicesLoading ? "animate-spin" : ""} />
@@ -147,7 +160,7 @@ function DevicesContent() {
           <Input
             value={search}
             onChange={(e) => changeSearch(e.target.value)}
-            placeholder={t.searchPlaceholder}
+            placeholder={isAdmin ? t.adminSearchPlaceholder : t.searchPlaceholder}
           />
         </label>
 
@@ -189,7 +202,13 @@ function DevicesContent() {
       ) : rows.length === 0 ? (
         <EmptyState
           title={devices.length === 0 ? t.noDevicesTitle : t.noMatchesTitle}
-          description={devices.length === 0 ? t.noDevicesDesc : t.noMatchesDesc}
+          description={
+            devices.length === 0
+              ? isAdmin
+                ? t.adminNoDevicesDesc
+                : t.noDevicesDesc
+              : t.noMatchesDesc
+          }
           action={
             devices.length > 0 ? (
               <Button onClick={clearFilters}>{t.clearFilters}</Button>
@@ -205,6 +224,7 @@ function DevicesContent() {
                   {(
                     [
                       ["id", t.columns.id],
+                      ...(isAdmin ? ([["owner", t.columns.owner]] as const) : []),
                       ["status", t.columns.status],
                       ["battery", t.columns.battery],
                       ["readings", t.columns.telemetry],
@@ -244,6 +264,26 @@ function DevicesContent() {
                           {d.id}
                         </Link>
                       </td>
+                      {isAdmin && (
+                        <td>
+                          {d.ownerName || d.ownerEmail || d.owner ? (
+                            <div className="min-w-0">
+                              <span className="block truncate text-sm font-medium text-[var(--text-primary)]">
+                                {d.ownerName || d.ownerEmail || d.owner}
+                              </span>
+                              {d.ownerEmail && d.ownerName !== d.ownerEmail && (
+                                <span className="block truncate text-xs text-[var(--text-secondary)]">
+                                  {d.ownerEmail}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-[var(--text-secondary)]">
+                              {t.unassigned}
+                            </span>
+                          )}
+                        </td>
+                      )}
                       <td>
                         <StatusDot status={d.status} labels={statusLabels} />
                       </td>
@@ -292,6 +332,14 @@ function DevicesContent() {
                     <strong className="mono text-base font-bold">{d.id}</strong>
                     <StatusDot status={d.status} labels={statusLabels} />
                   </div>
+                  {isAdmin && (
+                    <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                      {t.columns.owner}:{" "}
+                      <span className="font-medium text-[var(--text-primary)]">
+                        {d.ownerName || d.ownerEmail || d.owner || t.unassigned}
+                      </span>
+                    </div>
+                  )}
                   <div className="mt-3 flex items-center justify-between text-sm">
                     <span className="text-[var(--text-secondary)]">{t.columns.battery}</span>
                     <BatteryBar value={d.battery} />
