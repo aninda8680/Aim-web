@@ -81,7 +81,7 @@ export function LandingNavbar({
   const navItems = [
     { id: "aim-hardware", href: "#aim-hardware", label: t.hardware },
     { id: "specifications", href: "#specifications", label: t.specifications },
-    { id: "saaya-platform", href: "#saaya-platform", label: t.saaya },
+    { id: "aim-platform", href: "#aim-platform", label: t.saaya },
     { id: "workflow", href: "#workflow", label: t.workflow },
   ];
 
@@ -109,7 +109,7 @@ export function LandingNavbar({
           href="/"
           onClick={scrollToTop}
           className="inline-flex shrink-0 items-center gap-2.5 py-1.5 pr-1 lg:justify-self-start"
-          aria-label="AIM × SAAYA by Harit Vikas"
+          aria-label="AIM by Harit Vikas"
         >
           <Image
             src="/hv-logo.webp"
@@ -119,9 +119,14 @@ export function LandingNavbar({
             className="h-7 w-7 object-contain"
             priority
           />
-          <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-            AIM <span className="text-[var(--text-tertiary)]">×</span> SAAYA
-          </span>
+          <Image
+            src="/AIMlogo.png"
+            alt=""
+            width={62}
+            height={24}
+            className="h-5 w-auto object-contain brightness-110 sm:h-6"
+            priority
+          />
         </Link>
 
         {/* Desktop navigation links */}

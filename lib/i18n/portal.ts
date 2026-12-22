@@ -207,8 +207,19 @@ export interface PortalCopy {
       name: string;
       email: string;
       joined: string;
+      actions: string;
     };
     unnamed: string;
+    deleteAction: string;
+    deleteAria: (target: string) => string;
+    deleteModal: {
+      title: string;
+      description: (target: string) => string;
+      confirm: string;
+      deleting: string;
+      successToast: string;
+      errorToast: string;
+    };
     noEntriesTitle: string;
     noEntriesDesc: string;
     noMatchesTitle: string;
@@ -356,7 +367,7 @@ export interface PortalCopy {
 export const portalCopy: Record<Locale, PortalCopy> = {
   en: {
     common: {
-      brandPortal: "SAAYA",
+      brandPortal: "AIM",
       brandHardware: "AIM",
       companyName: "Harit Vikas",
       online: "Online",
@@ -383,9 +394,9 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       contactSupport: "Contact support",
     },
     login: {
-      backHome: "Back to AIM × SAAYA home",
-      portalSubtitle: "SAAYA · Field telemetry portal",
-      title: "Sign in to SAAYA",
+      backHome: "Back to AIM home",
+      portalSubtitle: "AIM · Field telemetry portal",
+      title: "Sign in to AIM",
       subtitle: "Access live AIM sensor telemetry, historical trends, and CSV records for your fields.",
       emailLabel: "Email address",
       emailPlaceholder: "name@example.com",
@@ -399,7 +410,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       needAccountBody: "Customer accounts are provisioned by Harit Vikas when your AIM device is assigned.",
       contactTeam: "Contact Harit Vikas",
       checkingSession: "Checking your session…",
-      showcaseEyebrow: "AIM × SAAYA PLATFORM",
+      showcaseEyebrow: "AIM PLATFORM",
       showcaseTitle: "Your root-zone readings, always ready.",
       showcaseBody:
         "Monitor soil moisture, temperature, pH, EC, and NPK trends across every assigned AIM probe.",
@@ -418,7 +429,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       resetSent: "Password reset link sent to your email address.",
     },
     shell: {
-      workspace: "SAAYA WORKSPACE",
+      workspace: "AIM WORKSPACE",
       overview: "Overview",
       devices: "My Devices",
       customers: "Customers",
@@ -438,8 +449,8 @@ export const portalCopy: Record<Locale, PortalCopy> = {
         `Your customer account (${email}) is currently marked as inactive. Please contact Harit Vikas support to restore access.`,
     },
     overview: {
-      eyebrow: "SAAYA / OVERVIEW",
-      adminEyebrow: "SAAYA / ADMIN OVERVIEW",
+      eyebrow: "AIM / OVERVIEW",
+      adminEyebrow: "AIM / ADMIN OVERVIEW",
       title: "Field overview",
       subtitle: "Operational health and latest readings from your assigned AIM devices.",
       adminSubtitle: "Operational health and latest readings across all fleet AIM devices and customers.",
@@ -568,8 +579,20 @@ export const portalCopy: Record<Locale, PortalCopy> = {
         name: "Name",
         email: "Email",
         joined: "Joined",
+        actions: "Action",
       },
       unnamed: "—",
+      deleteAction: "Remove from waitlist",
+      deleteAria: (target) => `Remove ${target} from waitlist`,
+      deleteModal: {
+        title: "Remove from waitlist",
+        description: (target) =>
+          `Remove ${target} from the AIM waitlist? This deletes their signup record from Firestore.`,
+        confirm: "Remove",
+        deleting: "Removing…",
+        successToast: "Waitlist signup removed.",
+        errorToast: "Could not remove waitlist signup.",
+      },
       noEntriesTitle: "No waitlist signups yet",
       noEntriesDesc: "People who join from the AIM landing page will appear here.",
       noMatchesTitle: "No matching signups",
@@ -689,7 +712,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       statusLabel: "Account status",
       roleLabel: "Role",
       preferencesTitle: "Preferences",
-      preferencesSubtitle: "Saved across SAAYA and the AIM landing page",
+      preferencesSubtitle: "Saved across the AIM portal and landing page",
       themeLabel: "Appearance",
       languageLabel: "Language",
       devicesTitle: "Assigned devices",
@@ -716,7 +739,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
   },
   bn: {
     common: {
-      brandPortal: "SAAYA",
+      brandPortal: "AIM",
       brandHardware: "AIM",
       companyName: "হরিৎ বিকাশ",
       online: "অনলাইন",
@@ -743,9 +766,9 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       contactSupport: "সহায়তায় যোগাযোগ করুন",
     },
     login: {
-      backHome: "AIM × SAAYA হোমে ফিরুন",
-      portalSubtitle: "SAAYA · ফিল্ড টেলিমেট্রি পোর্টাল",
-      title: "SAAYA-তে সাইন ইন করুন",
+      backHome: "AIM হোমে ফিরুন",
+      portalSubtitle: "AIM · ফিল্ড টেলিমেট্রি পোর্টাল",
+      title: "AIM-এ সাইন ইন করুন",
       subtitle: "আপনার মাঠের AIM সেন্সর রিডিং, ঐতিহাসিক ধারা ও CSV রেকর্ড দেখুন।",
       emailLabel: "ইমেল ঠিকানা",
       emailPlaceholder: "name@example.com",
@@ -759,7 +782,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       needAccountBody: "আপনার AIM ডিভাইস যুক্ত করার সময় হরিৎ বিকাশ থেকে গ্রাহক অ্যাকাউন্ট তৈরি করে দেওয়া হয়।",
       contactTeam: "হরিৎ বিকাশের সঙ্গে যোগাযোগ করুন",
       checkingSession: "সেশন যাচাই করা হচ্ছে…",
-      showcaseEyebrow: "AIM × SAAYA প্ল্যাটফর্ম",
+      showcaseEyebrow: "AIM প্ল্যাটফর্ম",
       showcaseTitle: "মাটির প্রতিটি তথ্য, সবসময় হাতের নাগালে।",
       showcaseBody:
         "প্রতিটি নির্ধারিত AIM প্রোবের মাটির আর্দ্রতা, তাপমাত্রা, pH, EC এবং NPK ধারা পর্যবেক্ষণ করুন।",
@@ -778,7 +801,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       resetSent: "আপনার ইমেলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।",
     },
     shell: {
-      workspace: "SAAYA ওয়ার্কস্পেস",
+      workspace: "AIM ওয়ার্কস্পেস",
       overview: "ওভারভিউ",
       devices: "আমার ডিভাইস",
       customers: "গ্রাহকবৃন্দ",
@@ -798,8 +821,8 @@ export const portalCopy: Record<Locale, PortalCopy> = {
         `আপনার গ্রাহক অ্যাকাউন্ট (${email}) বর্তমানে নিষ্ক্রিয় অবস্থায় আছে। অ্যাক্সেস পুনরুদ্ধার করতে হরিৎ বিকাশ সহায়তায় যোগাযোগ করুন।`,
     },
     overview: {
-      eyebrow: "SAAYA / ওভারভিউ",
-      adminEyebrow: "SAAYA / অ্যাডমিন ওভারভিউ",
+      eyebrow: "AIM / ওভারভিউ",
+      adminEyebrow: "AIM / অ্যাডমিন ওভারভিউ",
       title: "মাঠের ওভারভিউ",
       subtitle: "আপনার নির্ধারিত AIM ডিভাইসগুলোর অবস্থা ও সাম্প্রতিক রিডিং।",
       adminSubtitle: "সমস্ত AIM ডিভাইস এবং গ্রাহক অ্যাকাউন্টের অবস্থা ও সাম্প্রতিক রিডিং।",
@@ -928,8 +951,20 @@ export const portalCopy: Record<Locale, PortalCopy> = {
         name: "নাম",
         email: "ইমেল",
         joined: "যুক্ত হয়েছেন",
+        actions: "পদক্ষেপ",
       },
       unnamed: "—",
+      deleteAction: "তালিকা থেকে সরান",
+      deleteAria: (target) => `${target}-কে অপেক্ষমাণ তালিকা থেকে সরান`,
+      deleteModal: {
+        title: "অপেক্ষমাণ তালিকা থেকে সরান",
+        description: (target) =>
+          `${target}-কে AIM অপেক্ষমাণ তালিকা থেকে সরাতে চান? এতে Firestore থেকে তথ্যটি মুছে যাবে।`,
+        confirm: "সরিয়ে দিন",
+        deleting: "সরানো হচ্ছে…",
+        successToast: "অপেক্ষমাণ সাইনআপ সরানো হয়েছে।",
+        errorToast: "অপেক্ষমাণ সাইনআপ সরানো যায়নি।",
+      },
       noEntriesTitle: "এখনো কোনো সাইনআপ নেই",
       noEntriesDesc: "AIM মূল পৃষ্ঠা থেকে কেউ যুক্ত হলে এখানে দেখা যাবে।",
       noMatchesTitle: "মিলছে এমন কোনো সাইনআপ নেই",
@@ -1049,7 +1084,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       statusLabel: "অ্যাকাউন্টের অবস্থা",
       roleLabel: "ভূমিকা",
       preferencesTitle: "পছন্দসমূহ",
-      preferencesSubtitle: "SAAYA এবং AIM মূল পৃষ্ঠাজুড়ে সংরক্ষিত থাকে",
+      preferencesSubtitle: "AIM পোর্টাল এবং মূল পৃষ্ঠাজুড়ে সংরক্ষিত থাকে",
       themeLabel: "থিম",
       languageLabel: "ভাষা",
       devicesTitle: "যুক্ত ডিভাইস",
@@ -1076,7 +1111,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
   },
   hi: {
     common: {
-      brandPortal: "SAAYA",
+      brandPortal: "AIM",
       brandHardware: "AIM",
       companyName: "हरित विकास",
       online: "ऑनलाइन",
@@ -1103,9 +1138,9 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       contactSupport: "सहायता से संपर्क करें",
     },
     login: {
-      backHome: "AIM × SAAYA होम पर वापस जाएँ",
-      portalSubtitle: "SAAYA · फ़ील्ड टेलीमेट्री पोर्टल",
-      title: "SAAYA में साइन इन करें",
+      backHome: "AIM होम पर वापस जाएँ",
+      portalSubtitle: "AIM · फ़ील्ड टेलीमेट्री पोर्टल",
+      title: "AIM में साइन इन करें",
       subtitle: "अपने खेतों के लाइव AIM सेंसर डेटा, ऐतिहासिक रुझान और CSV रिकॉर्ड देखें।",
       emailLabel: "ईमेल पता",
       emailPlaceholder: "name@example.com",
@@ -1119,7 +1154,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       needAccountBody: "जब आपका AIM डिवाइस आवंटित होता है, तो हरित विकास द्वारा आपका ग्राहक खाता बनाया जाता है।",
       contactTeam: "हरित विकास से संपर्क करें",
       checkingSession: "सत्र जाँचा जा रहा है…",
-      showcaseEyebrow: "AIM × SAAYA प्लेटफ़ॉर्म",
+      showcaseEyebrow: "AIM प्लेटफ़ॉर्म",
       showcaseTitle: "आपकी मिट्टी की हर रिपोर्ट, हमेशा तैयार।",
       showcaseBody:
         "हर आवंटित AIM प्रोब के लिए मिट्टी की नमी, तापमान, pH, EC और NPK रुझानों की निगरानी करें।",
@@ -1138,7 +1173,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       resetSent: "आपके ईमेल पते पर पासवर्ड रीसेट लिंक भेज दिया गया है।",
     },
     shell: {
-      workspace: "SAAYA कार्यक्षेत्र",
+      workspace: "AIM कार्यक्षेत्र",
       overview: "ओवरव्यू",
       devices: "मेरे डिवाइस",
       customers: "ग्राहक",
@@ -1158,8 +1193,8 @@ export const portalCopy: Record<Locale, PortalCopy> = {
         `आपका ग्राहक खाता (${email}) वर्तमान में निष्क्रिय है। पहुँच बहाल करने के लिए कृपया हरित विकास सहायता से संपर्क करें।`,
     },
     overview: {
-      eyebrow: "SAAYA / ओवरव्यू",
-      adminEyebrow: "SAAYA / एडमिन ओवरव्यू",
+      eyebrow: "AIM / ओवरव्यू",
+      adminEyebrow: "AIM / एडमिन ओवरव्यू",
       title: "खेत ओवरव्यू",
       subtitle: "आपके आवंटित AIM डिवाइस की स्थिति और ताज़ा रीडिंग।",
       adminSubtitle: "सभी AIM डिवाइस और ग्राहक खातों की स्थिति और ताज़ा रीडिंग।",
@@ -1288,8 +1323,20 @@ export const portalCopy: Record<Locale, PortalCopy> = {
         name: "नाम",
         email: "ईमेल",
         joined: "जुड़े",
+        actions: "कार्रवाई",
       },
       unnamed: "—",
+      deleteAction: "प्रतीक्षा सूची से हटाएँ",
+      deleteAria: (target) => `${target} को प्रतीक्षा सूची से हटाएँ`,
+      deleteModal: {
+        title: "प्रतीक्षा सूची से हटाएँ",
+        description: (target) =>
+          `क्या आप ${target} को AIM प्रतीक्षा सूची से हटाना चाहते हैं? इससे यह रिकॉर्ड Firestore से हट जाएगा।`,
+        confirm: "हटाएँ",
+        deleting: "हटाया जा रहा है…",
+        successToast: "प्रतीक्षा सूची साइनअप हटा दिया गया।",
+        errorToast: "प्रतीक्षा सूची साइनअप हटाया नहीं जा सका।",
+      },
       noEntriesTitle: "अभी कोई साइनअप नहीं है",
       noEntriesDesc: "AIM होमपेज से जुड़ने वाले उपयोगकर्ता यहाँ दिखाई देंगे।",
       noMatchesTitle: "कोई मिलता-जुलता साइनअप नहीं",
@@ -1409,7 +1456,7 @@ export const portalCopy: Record<Locale, PortalCopy> = {
       statusLabel: "खाता स्थिति",
       roleLabel: "भूमिका",
       preferencesTitle: "प्राथमिकताएँ",
-      preferencesSubtitle: "SAAYA और AIM होमपेज दोनों में सहेजी जाती हैं",
+      preferencesSubtitle: "AIM पोर्टल और होमपेज दोनों में सहेजी जाती हैं",
       themeLabel: "थीम",
       languageLabel: "भाषा",
       devicesTitle: "आवंटित डिवाइस",

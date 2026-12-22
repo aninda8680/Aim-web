@@ -112,7 +112,7 @@ export function SaayaShowcaseSection() {
 
   return (
     <section
-      id="saaya-platform"
+      id="aim-platform"
       aria-labelledby="saaya-title"
       className="border-b border-[#2A2B2A] bg-[#151615] py-16 text-[#F4F4F3] sm:py-24 lg:py-28"
     >
@@ -190,7 +190,7 @@ export function SaayaShowcaseSection() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2B2A] bg-[#191A19] px-4 py-2.5 text-[11px]">
             <div className="flex items-center gap-2 font-semibold text-[#D6D7D5]">
               <span className="h-1.5 w-1.5 bg-[#11A46E]" aria-hidden="true" />
-              <span>SAAYA</span>
+              <span>AIM</span>
               <span className="text-[#6F716F]">/</span>
               <span className="text-[#A1A3A1]">
                 {previewView === "overview" ? p.shell.overview : "PLOT-A1"}
@@ -220,7 +220,7 @@ export function SaayaShowcaseSection() {
                     height={24}
                     className="h-6 w-6 object-contain"
                   />
-                  <span className="text-sm font-semibold tracking-tight">SAAYA</span>
+                  <span className="text-sm font-semibold tracking-tight">AIM</span>
                 </div>
                 <div className="px-2 pb-2 text-[10px] font-semibold tracking-[0.14em] text-[#7D7F7D] uppercase">
                   {p.shell.workspace}
@@ -272,7 +272,7 @@ export function SaayaShowcaseSection() {
                 style={{ borderColor: surfaceVars.borderSubtle }}
               >
                 <div className="flex items-center gap-1.5 font-medium">
-                  <span style={{ color: surfaceVars.textSecondary }}>SAAYA</span>
+                  <span style={{ color: surfaceVars.textSecondary }}>AIM</span>
                   <span style={{ color: surfaceVars.textSecondary }}>›</span>
                   <span className="font-semibold">
                     {previewView === "overview" ? p.shell.overview : "PLOT-A1"}

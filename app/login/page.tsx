@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { sendPasswordResetEmail, signInWithEmailAndPassword } from "firebase/auth";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { usePreferences } from "@/context/PreferencesContext";
@@ -140,10 +140,15 @@ export default function LoginPage() {
               className="h-8 w-8 object-contain"
               priority
             />
-            <span>
-              <span className="block text-sm font-bold leading-tight">
-                AIM <span className="text-[var(--text-secondary)]">×</span> SAAYA
-              </span>
+            <span className="space-y-0.5">
+              <Image
+                src="/AIMlogo.png"
+                alt="AIM"
+                width={62}
+                height={24}
+                className="h-5 w-auto object-contain"
+                priority
+              />
               <span className="block text-xs text-[var(--text-secondary)]">
                 {t.portalSubtitle}
               </span>
@@ -156,7 +161,19 @@ export default function LoginPage() {
         </header>
 
         <main className="mx-auto my-10 w-full max-w-[420px]">
-          <form onSubmit={handleLogin} noValidate className="panel p-6 sm:p-8">
+          <Link
+            href="/"
+            className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            <ArrowLeft size={15} aria-hidden="true" />
+            <span>{t.backHome}</span>
+          </Link>
+          <form
+            onSubmit={handleLogin}
+            noValidate
+            data-theme="light"
+            className="panel p-6 text-[var(--text-primary)] scheme-light sm:p-8"
+          >
             <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               {t.title}
             </h1>
@@ -275,34 +292,32 @@ export default function LoginPage() {
         </footer>
       </div>
 
-      {/* Right Hardware Studio Column */}
-      <aside className="hidden border-l border-[#24362B] bg-[#14241B] p-12 text-[#F1F0EA] lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative isolate hidden overflow-hidden border-l border-[#DEE3D9] bg-[#F8F5E7] p-12 text-[#132B1D] lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          <Image
+            src="/root-zone-login.webp"
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 42vw, 1px"
+            className="object-cover object-[center_22%]"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(248,245,231,0.72),transparent_36%,transparent_76%,rgba(8,26,14,0.78))]" />
+        </div>
+
         <div>
-          <div className="text-[11px] font-semibold tracking-[0.16em] text-[#A8C2AF] uppercase">
+          <div className="text-[11px] font-semibold tracking-[0.16em] text-[#3F5945] uppercase">
             {t.showcaseEyebrow}
           </div>
-          <h2 className="mt-3 max-w-md text-3xl font-bold leading-tight tracking-tight text-white">
+          <h2 className="mt-3 max-w-md text-3xl font-bold leading-tight tracking-tight">
             {t.showcaseTitle}
           </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-[#C2D1C6]">
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-[#344F3B]">
             {t.showcaseBody}
           </p>
         </div>
 
-        <div className="my-8 flex items-center justify-center">
-          <div className="relative h-80 w-60">
-            <Image
-              src="/aim-probe-cutout.png"
-              alt=""
-              fill
-              sizes="240px"
-              className="object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.45)]"
-            />
-          </div>
-        </div>
-
-        <div className="border-t border-[#283C30] pt-4 text-xs font-medium text-[#A8C2AF]">
-          AIM Field Hardware · SAAYA Telemetry Platform
+        <div className="border-t border-white/40 pt-4 text-xs font-medium text-white">
+          AIM Field Hardware · Telemetry Platform
         </div>
       </aside>
     </div>

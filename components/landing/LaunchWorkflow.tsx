@@ -22,8 +22,8 @@ export function LaunchWorkflow() {
 
   const labels =
     locale === "en"
-      ? ["Field measurements", "Data transmission", "SAAYA", "Insights"]
-      : [t.steps[0].title, t.steps[1].title, "SAAYA", t.steps[2].title];
+      ? ["Field measurements", "Data transmission", "AIM", "Insights"]
+      : [t.steps[0].title, t.steps[1].title, "AIM", t.steps[2].title];
 
   return (
     <>
@@ -70,7 +70,7 @@ export function LaunchWorkflow() {
 
       <section id="waitlist" className="launch-close" aria-labelledby="closing-title">
         <div className="launch-close-copy">
-          <span>AIM × SAAYA</span>
+          <span>AIM</span>
           <h2 id="closing-title">{waitlist.title}</h2>
           <p>{waitlist.description}</p>
         </div>

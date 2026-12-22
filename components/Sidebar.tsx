@@ -67,7 +67,7 @@ export default function Sidebar({
             href="/dashboard"
             className="aim-brand-link"
             onClick={onCloseMobile}
-            aria-label="SAAYA overview"
+            aria-label="AIM overview"
           >
             <Image
               src="/HV_logo_TM_nobg.png"
@@ -77,7 +77,14 @@ export default function Sidebar({
               className="aim-brand-logo"
               priority
             />
-            <span className="aim-brand-word">SAAYA</span>
+            <Image
+              src="/AIMlogo.png"
+              alt=""
+              width={62}
+              height={24}
+              className="aim-brand-word h-5 w-auto object-contain brightness-110"
+              priority
+            />
           </Link>
           <button
             type="button"
@@ -140,7 +147,7 @@ export default function Sidebar({
                 </Badge>
               )}
             </strong>
-            <small className="block truncate">{userEmail || "SAAYA"}</small>
+            <small className="block truncate">{userEmail || "AIM"}</small>
           </span>
         </div>
         <button

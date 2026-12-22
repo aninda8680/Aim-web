@@ -56,7 +56,7 @@ export default function TopNavbar({
             href="/dashboard"
             className="shrink-0 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
           >
-            SAAYA
+            AIM
           </Link>
           {segments.length > 0 && (
             <ChevronRight

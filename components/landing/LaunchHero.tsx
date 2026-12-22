@@ -133,10 +133,16 @@ export function LaunchHero() {
               animate={{ opacity: 1, y: 0 }}
               transition={reduced ? noMotion : { duration: 0.5, delay: 0.05, ease: EASE_OUT_EXPO }}
             >
-              <span className="launch-pulse" aria-hidden="true" />
-              <span>AIM × SAAYA</span>
-              <span className="launch-kicker-divider" aria-hidden="true" />
-              <span>{copy.footer.companyGroup}</span>
+              <a
+                href="https://www.harit-vikas.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="launch-kicker-link"
+              >
+                <span className="launch-pulse" aria-hidden="true" />
+                <span>{copy.footer.companyGroup}</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </a>
             </motion.p>
 
             <h1
@@ -195,7 +201,7 @@ export function LaunchHero() {
                 <span>{waitlist.join}</span>
                 <ArrowDownRight size={16} aria-hidden="true" />
               </a>
-              <a href="#saaya-platform" className="launch-button launch-button-ghost">
+              <a href="#aim-platform" className="launch-button launch-button-ghost">
                 <span>{t.viewSaaya}</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>

@@ -15,7 +15,7 @@ const ALL_OBSERVED_SECTIONS = [
   "top",
   "aim-hardware",
   "specifications",
-  "saaya-platform",
+  "aim-platform",
   "workflow",
   "waitlist",
   "support",
@@ -24,7 +24,7 @@ const ALL_OBSERVED_SECTIONS = [
 const NAV_TRACKED_SECTIONS = new Set([
   "aim-hardware",
   "specifications",
-  "saaya-platform",
+  "aim-platform",
   "workflow",
 ]);
 

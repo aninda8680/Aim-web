@@ -10,6 +10,10 @@ import { freshness, toDate } from "@/lib/presentation";
 import { downloadCsv } from "@/app/dashboard/devices/[id]/exportUtils";
 import { Button, DataTable, EmptyState, Input } from "@/components/ui/Primitives";
 import { DeviceCardSkeleton } from "@/components/ui/Skeleton";
+import {
+  WaitlistDeleteButton,
+  useWaitlistDeleteControls,
+} from "@/components/WaitlistDeleteControls";
 
 function escapeCsvCell(value: string): string {
   return `"${value.replace(/"/g, '""')}"`;
@@ -22,6 +26,7 @@ export default function WaitlistPage() {
   const t = copy.waitlist;
 
   const [search, setSearch] = useState("");
+  const { requestDelete, dialog } = useWaitlistDeleteControls();
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -141,6 +146,7 @@ export default function WaitlistPage() {
                   <th>{t.columns.name}</th>
                   <th>{t.columns.email}</th>
                   <th>{t.columns.joined}</th>
+                  <th className="w-16 text-right">{t.columns.actions}</th>
                 </tr>
               </thead>
               <tbody>
@@ -156,6 +162,9 @@ export default function WaitlistPage() {
                         ({freshness(entry.joinedAt, locale).label})
                       </span>
                     </td>
+                    <td className="text-right">
+                      <WaitlistDeleteButton entry={entry} onSelect={requestDelete} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -165,11 +174,16 @@ export default function WaitlistPage() {
           <div className="space-y-3 md:hidden">
             {rows.map((entry) => (
               <div key={entry.id} className="panel space-y-2 p-4">
-                <strong className="block truncate text-base font-bold text-[var(--text-primary)]">
-                  {entry.name || t.unnamed}
-                </strong>
-                <div className="break-all text-sm text-[var(--text-secondary)]">
-                  {entry.email}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <strong className="block truncate text-base font-bold text-[var(--text-primary)]">
+                      {entry.name || t.unnamed}
+                    </strong>
+                    <div className="break-all text-sm text-[var(--text-secondary)]">
+                      {entry.email}
+                    </div>
+                  </div>
+                  <WaitlistDeleteButton entry={entry} onSelect={requestDelete} />
                 </div>
                 <div className="border-t border-[var(--border-subtle)] pt-2 text-xs text-[var(--text-secondary)]">
                   {t.columns.joined}: {formatJoined(entry.joinedAt)}
@@ -179,6 +193,8 @@ export default function WaitlistPage() {
           </div>
         </>
       )}
+
+      {dialog}
     </div>
   );
 }

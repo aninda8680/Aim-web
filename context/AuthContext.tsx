@@ -27,6 +27,7 @@ interface AuthContextValue {
   devicesLoading: boolean;
   devicesError: boolean;
   refreshDevices: () => Promise<void>;
+  removeWaitlistEntry: (id: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -45,6 +46,7 @@ const AuthContext = createContext<AuthContextValue>({
   devicesLoading: false,
   devicesError: false,
   refreshDevices: async () => {},
+  removeWaitlistEntry: async () => {},
   logout: async () => {},
 });
 
@@ -130,6 +132,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, loadUserScope]);
 
+  const removeWaitlistEntry = useCallback(
+    async (id: string) => {
+      if (!user) throw new Error("Not authenticated");
+      const token = await user.getIdToken();
+      const res = await fetch("/api/admin/waitlist", {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id }),
+      });
+      if (!res.ok) {
+        throw new Error(`Waitlist delete HTTP ${res.status}`);
+      }
+      setWaitlist((prev) => prev.filter((entry) => entry.id !== id));
+    },
+    [user]
+  );
+
   const logout = useCallback(async () => {
     await signOut(auth);
   }, []);
@@ -156,6 +178,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         devicesLoading,
         devicesError,
         refreshDevices,
+        removeWaitlistEntry,
         logout,
       }}
     >

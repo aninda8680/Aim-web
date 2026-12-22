@@ -52,7 +52,7 @@ export function HeroSection() {
             </a>
 
             <a
-              href="#saaya-platform"
+              href="#aim-platform"
               className="inline-flex min-h-12 items-center justify-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)]"
             >
               {t.viewSaaya}

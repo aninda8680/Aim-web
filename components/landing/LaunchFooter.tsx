@@ -15,16 +15,16 @@ export function LaunchFooter() {
       <div className="field-footer-content">
         <div className="field-footer-main">
           <div className="field-footer-brand">
-            <Link href="/" className="field-footer-logo" aria-label="AIM × SAAYA by Harit Vikas">
-              <Image src="/hv-logo.webp" alt="" width={32} height={32} />
-              <span>AIM × SAAYA</span>
+            <Link href="/" className="field-footer-logo" aria-label="AIM by Harit Vikas">
+              <Image src="/hv-logo.webp" alt="" width={46} height={46} />
+              <Image src="/AIMlogo.png" alt="" width={88} height={34} />
             </Link>
             <p>{t.tagline}</p>
           </div>
           <nav className="field-footer-links" aria-label={t.aimGroup}>
             <a href="#aim-hardware">{t.links.hardware}</a>
             <a href="#specifications">{t.links.specs}</a>
-            <a href="#saaya-platform">{t.links.saaya}</a>
+            <a href="#aim-platform">{t.links.saaya}</a>
             <a href="#workflow">{t.links.workflow}</a>
             <a href="https://www.harit-vikas.com/about-us" target="_blank" rel="noopener noreferrer">{t.links.about}</a>
             <a href="https://www.harit-vikas.com/contact" target="_blank" rel="noopener noreferrer">{t.links.contact}</a>

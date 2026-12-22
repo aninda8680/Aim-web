@@ -18,31 +18,31 @@ const jakarta = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.harit-vikas.com"),
   title: {
-    default: "AIM × SAAYA — Harit Vikas Soil Intelligence",
-    template: "%s · AIM × SAAYA",
+    default: "AIM — Harit Vikas Soil Intelligence",
+    template: "%s · AIM",
   },
   description:
-    "AIM agricultural soil-monitoring hardware and the SAAYA telemetry platform by Harit Vikas Technology Pvt Ltd.",
+    "AIM agricultural soil-monitoring hardware and telemetry platform by Harit Vikas Technology Pvt Ltd.",
   openGraph: {
     type: "website",
-    title: "AIM × SAAYA — Harit Vikas Soil Intelligence",
+    title: "AIM — Harit Vikas Soil Intelligence",
     description:
-      "Root-zone soil monitoring probe (moisture, temperature, pH, EC, NPK) paired with the SAAYA operational telemetry workspace.",
-    siteName: "AIM × SAAYA",
+      "Root-zone soil monitoring probe (moisture, temperature, pH, EC, NPK) paired with the AIM operational telemetry workspace.",
+    siteName: "AIM",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "AIM field soil monitoring probe and SAAYA telemetry overview",
+        alt: "AIM field soil monitoring probe and telemetry overview",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AIM × SAAYA — Harit Vikas Soil Intelligence",
+    title: "AIM — Harit Vikas Soil Intelligence",
     description:
-      "Root-zone soil monitoring probe paired with the SAAYA telemetry workspace by Harit Vikas.",
+      "Root-zone soil monitoring probe paired with the AIM telemetry workspace by Harit Vikas.",
     images: ["/og-image.png"],
   },
 };

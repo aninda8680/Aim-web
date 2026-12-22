@@ -23,6 +23,10 @@ import { BatteryBar, Button, EmptyState, StatusDot } from "@/components/ui/Primi
 import { DeviceCardSkeleton, MetricSkeleton } from "@/components/ui/Skeleton";
 import { freshness, reading } from "@/lib/presentation";
 import { extractDeviceIds, getCustomerDisplayName } from "@/lib/userDevices";
+import {
+  WaitlistDeleteButton,
+  useWaitlistDeleteControls,
+} from "@/components/WaitlistDeleteControls";
 
 export default function DashboardOverviewPage() {
   const {
@@ -42,6 +46,8 @@ export default function DashboardOverviewPage() {
 
   const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
   const [, setClockTick] = useState(0);
+  const { requestDelete: requestWaitlistDelete, dialog: waitlistDeleteDialog } =
+    useWaitlistDeleteControls();
 
   useEffect(() => {
     const id = window.setInterval(() => setClockTick((n) => n + 1), 30000);
@@ -495,9 +501,15 @@ export default function DashboardOverviewPage() {
                       </div>
                     </div>
 
-                    <span className="text-xs text-[var(--text-secondary)]">
-                      {freshness(entry.joinedAt, locale).label}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-[var(--text-secondary)]">
+                        {freshness(entry.joinedAt, locale).label}
+                      </span>
+                      <WaitlistDeleteButton
+                        entry={entry}
+                        onSelect={requestWaitlistDelete}
+                      />
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -505,6 +517,8 @@ export default function DashboardOverviewPage() {
           )}
         </section>
       )}
+
+      {waitlistDeleteDialog}
     </div>
   );
 }

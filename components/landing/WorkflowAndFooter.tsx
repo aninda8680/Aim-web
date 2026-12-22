@@ -102,7 +102,7 @@ export function WorkflowSection() {
                   {t.closing.existingLabel}
                 </div>
                 <div className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">
-                  SAAYA
+                  AIM
                 </div>
               </div>
               <Link
@@ -158,7 +158,7 @@ export function LandingFooter() {
                 className="h-8 w-8 object-contain"
               />
               <span className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                AIM <span className="text-[var(--text-tertiary)]">×</span> SAAYA
+                AIM
               </span>
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -220,7 +220,7 @@ export function LandingFooter() {
                 {t.saayaGroup}
               </h3>
               <a
-                href="#saaya-platform"
+                href="#aim-platform"
                 className="inline-flex min-h-11 items-center text-sm text-[var(--text-primary)] hover:text-[var(--brand-secondary)] hover:underline"
               >
                 {t.links.saaya}
